@@ -93,8 +93,10 @@ GetStartupMode() noexcept
   if (!state.Get(Keys::StartupMode, value) ||
       value < int(StartupMode::ASK) ||
       value > int(StartupMode::SIMULATOR))
-    /* missing, or a value that does not fit the enum */
-    return StartupMode::ASK;
+    /* missing, or a value that does not fit the enum: OpenSoar starts
+       with the profile dialog and flies unless the pilot chose
+       otherwise, so the default is "Fly", not "Ask" */
+    return StartupMode::FLY;
 
   return StartupMode(value);
 }

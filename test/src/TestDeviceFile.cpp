@@ -57,7 +57,9 @@ TestDefaultsWithoutFile()
   AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  /* OpenSoar starts in fly mode unless the pilot chose otherwise, so
+     a missing value means "Fly", not "Ask" as in XCSoar */
+  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::FLY);
 
   /* nothing was modified, so Save() must not create the file */
   DeviceFile::Save();
@@ -118,18 +120,22 @@ TestInvalidValues()
   const auto state_path = SetUpDataPath(template_path);
   AtScopeExit(&template_path) { Directory::Remove(Path(template_path)); };
 
+  /* a value that does not fit the enum falls back to the default,
+     which is "Fly" in OpenSoar */
   ok1(WriteTextFile(state_path, "StartupMode=\"99\"\n"));
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::FLY);
 
   ok1(WriteTextFile(state_path, "StartupMode=\"garbage\"\n"));
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::FLY);
 
-  /* 257 truncates to FLY if stored in the enum's 8-bit type */
-  ok1(WriteTextFile(state_path, "StartupMode=\"257\"\n"));
+  /* 258 truncates to SIMULATOR if stored in the enum's 8-bit type;
+     XCSoar checks 257 (truncating to FLY), which cannot be told apart
+     from OpenSoar's default "Fly" */
+  ok1(WriteTextFile(state_path, "StartupMode=\"258\"\n"));
   DeviceFile::Load();
-  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::ASK);
+  ok1(DeviceFile::GetStartupMode() == DeviceFile::StartupMode::FLY);
 }
 
 int
