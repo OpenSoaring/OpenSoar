@@ -17,6 +17,7 @@
 #include "Asset.hpp"
 #include "Hardware/CPU.hpp"
 #include "Simulator.hpp"
+#include "SystemConfig.hpp"
 #include "InfoBoxes/InfoBoxManager.hpp"
 #include "Terrain/RasterTerrain.hpp"
 #include "Terrain/AsyncLoader.hpp"
@@ -190,8 +191,10 @@ LoadProfile()
 
   /* the profile dialog is the start screen and always appears; a
      profile given with "-profile=" is preselected there instead of
-     the most recently used one */
-  if (!dlgStartupShowModal()) {
+     the most recently used one.  In XCSoar mode (system settings) it
+     appears only when no profile was chosen yet */
+  if ((!SystemConfig::IsXCSoarBehaviour() || Profile::GetPath() == nullptr) &&
+      !dlgStartupShowModal()) {
     LogString("LoadProfile: the startup dialog was cancelled");
     startup_cancelled_by_user = true;
     return false;
@@ -557,7 +560,8 @@ Startup(UI::Display &display)
      "-simulator" and "-fly" win over device.xcd, and the
      prompt is shown only if neither has decided.  OpenSoar's start
      screen is the profile dialog, so the prompt appears only when
-     device.xcd asks for it or with "-ask" */
+     device.xcd asks for it (Interface settings, "Startup mode") or
+     with "-ask"; in XCSoar behaviour the pilot chooses "Ask" there */
   if (!sim_set_in_cmd_line_flag) {
     switch (ask_simulator_flag
             ? DeviceFile::StartupMode::ASK
