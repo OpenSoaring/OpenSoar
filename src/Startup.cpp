@@ -188,9 +188,11 @@ LoadProfile()
      upgrade) */
   MigrateDataLayoutToSubdirs();
 
-  if (Profile::GetPath() == nullptr &&
-      !dlgStartupShowModal()) {
-    LogString("LoadProfile: no profile path and startup dialog was cancelled");
+  /* the profile dialog is the start screen and always appears; a
+     profile given with "-profile=" is preselected there instead of
+     the most recently used one */
+  if (!dlgStartupShowModal()) {
+    LogString("LoadProfile: the startup dialog was cancelled");
     startup_cancelled_by_user = true;
     return false;
   }
@@ -553,9 +555,13 @@ Startup(UI::Display &display)
 #ifdef SIMULATOR_AVAILABLE
   /* choose fly or simulator mode; the command line arguments
      "-simulator" and "-fly" win over device.xcd, and the
-     prompt is shown only if neither has decided */
+     prompt is shown only if neither has decided.  OpenSoar's start
+     screen is the profile dialog, so the prompt appears only when
+     device.xcd asks for it or with "-ask" */
   if (!sim_set_in_cmd_line_flag) {
-    switch (DeviceFile::GetStartupMode()) {
+    switch (ask_simulator_flag
+            ? DeviceFile::StartupMode::ASK
+            : DeviceFile::GetStartupMode()) {
     case DeviceFile::StartupMode::FLY:
       global_simulator_flag = false;
       break;
