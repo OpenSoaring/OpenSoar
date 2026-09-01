@@ -596,6 +596,179 @@ msgid "Show"
 msgstr "Anzeigen"
 
 #, no-c-format
+msgid "Search"
+msgstr "Suche"
+
+msgid "Countries"
+msgstr "Länder"
+
+msgid ""
+"Show only the files of these countries - the same selection for maps, "
+"waypoints and airspaces, kept in the profile.  Files that concern every "
+"country stay listed."
+msgstr ""
+"Nur die Dateien dieser Länder anzeigen - dieselbe Auswahl für Karten, "
+"Wegpunkte und Lufträume, gespeichert im Profil.  Dateien, die alle Länder "
+"betreffen, bleiben sichtbar."
+
+msgid ""
+"Show only the files whose name or description contains this text."
+msgstr ""
+"Nur die Dateien anzeigen, deren Name oder Beschreibung diesen Text enthält."
+
+msgid "No file matches the filter."
+msgstr "Keine Datei passt zum Filter."
+
+msgid "Argentina"
+msgstr "Argentinien"
+
+msgid "Austria"
+msgstr "Österreich"
+
+msgid "Australia"
+msgstr "Australien"
+
+msgid "Belgium"
+msgstr "Belgien"
+
+msgid "Bulgaria"
+msgstr "Bulgarien"
+
+msgid "Brazil"
+msgstr "Brasilien"
+
+msgid "Canada"
+msgstr "Kanada"
+
+msgid "Switzerland"
+msgstr "Schweiz"
+
+msgid "Chile"
+msgstr "Chile"
+
+msgid "Colombia"
+msgstr "Kolumbien"
+
+msgid "Czechia"
+msgstr "Tschechien"
+
+msgid "Germany"
+msgstr "Deutschland"
+
+msgid "Denmark"
+msgstr "Dänemark"
+
+msgid "Estonia"
+msgstr "Estland"
+
+msgid "Spain"
+msgstr "Spanien"
+
+msgid "Finland"
+msgstr "Finnland"
+
+msgid "France"
+msgstr "Frankreich"
+
+msgid "United Kingdom"
+msgstr "Vereinigtes Königreich"
+
+msgid "Greece"
+msgstr "Griechenland"
+
+msgid "Croatia"
+msgstr "Kroatien"
+
+msgid "Hungary"
+msgstr "Ungarn"
+
+msgid "Ireland"
+msgstr "Irland"
+
+msgid "Israel"
+msgstr "Israel"
+
+msgid "India"
+msgstr "Indien"
+
+msgid "Iceland"
+msgstr "Island"
+
+msgid "Italy"
+msgstr "Italien"
+
+msgid "Japan"
+msgstr "Japan"
+
+msgid "Kenya"
+msgstr "Kenia"
+
+msgid "Lithuania"
+msgstr "Litauen"
+
+msgid "Luxembourg"
+msgstr "Luxemburg"
+
+msgid "Latvia"
+msgstr "Lettland"
+
+msgid "Morocco"
+msgstr "Marokko"
+
+msgid "Mexico"
+msgstr "Mexiko"
+
+msgid "Namibia"
+msgstr "Namibia"
+
+msgid "Netherlands"
+msgstr "Niederlande"
+
+msgid "Norway"
+msgstr "Norwegen"
+
+msgid "New Zealand"
+msgstr "Neuseeland"
+
+msgid "Poland"
+msgstr "Polen"
+
+msgid "Portugal"
+msgstr "Portugal"
+
+msgid "Romania"
+msgstr "Rumänien"
+
+msgid "Serbia"
+msgstr "Serbien"
+
+msgid "Russia"
+msgstr "Russland"
+
+msgid "Sweden"
+msgstr "Schweden"
+
+msgid "Slovenia"
+msgstr "Slowenien"
+
+msgid "Slovakia"
+msgstr "Slowakei"
+
+msgid "Türkiye"
+msgstr "Türkei"
+
+msgid "Ukraine"
+msgstr "Ukraine"
+
+msgid "United States"
+msgstr "Vereinigte Staaten"
+
+msgid "Uruguay"
+msgstr "Uruguay"
+
+msgid "South Africa"
+msgstr "Südafrika"
+
 msgid "All"
 msgstr "Alle"
 
@@ -1073,6 +1246,10 @@ msgid "Initialising display"
 msgstr "Initialisiere Anzeige"
 
 #. Show progress dialog
+#, c-format
+msgid "%s in %u s"
+msgstr "%s in %u s"
+
 msgid "Shutdown, please wait..."
 msgstr "Wird beendet, bitte warten..."
 
@@ -1230,6 +1407,12 @@ msgstr "Vom Gerät übernehmen"
 
 msgid "Send to device"
 msgstr "An Gerät senden"
+
+msgid "Send"
+msgstr "Senden"
+
+msgid "Send NMEA sentence"
+msgstr "NMEA-Satz senden"
 
 msgid "Port"
 msgstr "Anschluss"
@@ -1405,7 +1588,7 @@ msgid "Do you really want to delete all flights from the device?"
 msgstr "Bestätige, wirklich alle Flüge vom Gerät löschen?"
 
 msgid "Reboot"
-msgstr "Neustart"
+msgstr "Gerät neu starten"
 
 #, no-c-format
 msgid "Temperature"
@@ -3332,6 +3515,9 @@ msgstr "Ereignisse"
 msgid "The Input Events file defines the menu system and how XCSoar responds to button presses and events from external devices."
 msgstr "Die Eingabeereignisdatei bestimmt das Menüsystem und wie XCSoar auf einen Knopfdruck oder einem Ereignis von einem externen Gerät reagiert."
 
+msgid "The Input Events files define the menu system and how OpenSoar responds to button presses and events from external devices.  They are read on top of the built-in configuration in the order of their names, so a file can override an entry of a file before it."
+msgstr "Die Eingabeereignisdateien bestimmen das Menüsystem und wie OpenSoar auf Tastendrücke und Ereignisse von externen Geräten reagiert.  Sie werden nach der eingebauten Konfiguration in der Reihenfolge ihrer Namen gelesen, sodass eine Datei einen Eintrag einer Datei davor überschreiben kann."
+
 msgid "Language"
 msgstr "Sprache"
 
@@ -3608,6 +3794,81 @@ msgstr ""
 
 msgid "Log book"
 msgstr "Flugbuch"
+
+#, c-format
+msgid "Analysis for the log book: %s"
+msgstr "Analyse für das Flugbuch: %s"
+
+msgid "Rebuild"
+msgstr "Neu aufbauen"
+
+msgid "Other files"
+msgstr "Weitere Dateien"
+
+msgid ""
+"The other recordings of this flight (another logger, the NMEA log), best "
+"first; the log file above is the best one."
+msgstr ""
+"Die anderen Aufzeichnungen dieses Flugs (weiterer Logger, NMEA-Log), die "
+"beste zuerst; die Logdatei oben ist die beste."
+
+msgid "The flight on WeGlide, noted after the upload."
+msgstr "Der Flug bei WeGlide, eingetragen nach dem Hochladen."
+
+msgctxt "Logbook"
+msgid "L"
+msgstr "S"
+
+msgid "Place"
+msgstr "Ort"
+
+msgid "Free"
+msgstr "Frei"
+
+msgid "DMSt"
+msgstr "DMSt"
+
+msgid "moved to igc"
+msgstr "nach igc verschoben"
+
+msgid "moved to no-flight"
+msgstr "nach no-flight verschoben"
+
+msgid "The log book is empty."
+msgstr "Das Flugbuch ist leer."
+
+#, c-format
+msgid "The log book was copied to %s."
+msgstr "Das Flugbuch wurde nach %s kopiert."
+
+msgid "Recorder 1"
+msgstr "Recorder 1"
+
+msgid "Recorder 2"
+msgstr "Recorder 2"
+
+msgid "Recorder 1 from IGC file"
+msgstr "Recorder 1 aus IGC-Datei"
+
+msgid "Recorder 2 from IGC file"
+msgstr "Recorder 2 aus IGC-Datei"
+
+msgid ""
+"An external flight recorder of this glider, as in the A record of its IGC "
+"files: the three letter manufacturer code and the serial number, e.g. "
+"LXVJNI. When a flight is recorded several times, the log book takes it from "
+"the file of Recorder 1, then Recorder 2, then the IGC file of this program."
+msgstr ""
+"Ein externer Logger dieses Flugzeugs, wie in der A-Zeile seiner IGC-Dateien: "
+"der dreistellige Herstellercode und die Seriennummer, z. B. LXVJNI. Ist ein "
+"Flug mehrfach aufgezeichnet, nimmt das Flugbuch ihn aus der Datei von "
+"Recorder 1, dann Recorder 2, dann aus der IGC-Datei dieses Programms."
+
+msgid "This file has no A record with the recorder."
+msgstr "Diese Datei hat keine A-Zeile mit dem Logger."
+
+msgid "IGC file"
+msgstr "IGC-Datei"
 
 msgid "Logs each start and landing."
 msgstr "Notiert alle Starts und Landungen."
@@ -8673,6 +8934,15 @@ msgstr "Zuerst ein Ziel wählen."
 msgid "Backup failed."
 msgstr "Sicherung fehlgeschlagen."
 
+msgid "Backup complete."
+msgstr "Sicherung abgeschlossen."
+
+msgid "Left out, being written right now:"
+msgstr "Ausgelassen, wird gerade geschrieben:"
+
+msgid "Not available while flying."
+msgstr "Im Flug nicht verfügbar."
+
 #, no-c-format
 msgctxt "Button"
 msgid "Restore backup"
@@ -10886,6 +11156,7 @@ msgstr "InfoBox-Bereich strecken"
 
 msgid "System status bar"
 msgstr "System-Statusleiste"
+
 msgid "Determines whether the snail trail is drifted with the wind when displayed in circling mode at near map scales. Switched Off, the snail trail stays uncompensated for wind drift. In circling this also applies to the projected track curve: On keeps it relative to the air mass; Off includes wind."
 msgstr "Bestimmt, ob die Flugspur bei Anzeige im Kreisflug bei nahen Kartenmaßstäben mit dem Wind verdriftet wird. Ausgeschaltet bleibt die Spur ohne Winddrift-Kompensation. Im Kreisflug gilt das auch für die projizierte Spurkurve: Ein hält sie relativ zur Luftmasse; Aus schließt den Wind ein."
 
@@ -11165,9 +11436,6 @@ msgstr "Die Seite wechselt, der Flugmodus nicht. Vorflug zeigt die Vorflugseite,
 msgid "System Tools"
 msgstr "Systemwerkzeuge"
 
-msgid "Not available while flying."
-msgstr "Während des Fluges nicht verfügbar."
-
 msgid "User"
 msgstr "Benutzer"
 
@@ -11359,20 +11627,8 @@ msgid "Antarctica"
 msgstr "Antarktis"
 
 #, no-c-format
-msgid "Argentina"
-msgstr "Argentinien"
-
-#, no-c-format
 msgid "American Samoa"
 msgstr "Amerikanisch-Samoa"
-
-#, no-c-format
-msgid "Austria"
-msgstr "Österreich"
-
-#, no-c-format
-msgid "Australia"
-msgstr "Australien"
 
 #, no-c-format
 msgid "Aruba"
@@ -11399,16 +11655,8 @@ msgid "Bangladesh"
 msgstr "Bangladesch"
 
 #, no-c-format
-msgid "Belgium"
-msgstr "Belgien"
-
-#, no-c-format
 msgid "Burkina Faso"
 msgstr "Burkina Faso"
-
-#, no-c-format
-msgid "Bulgaria"
-msgstr "Bulgarien"
 
 #, no-c-format
 msgid "Bahrain"
@@ -11443,10 +11691,6 @@ msgid "Caribbean Netherlands"
 msgstr "Karibische Niederlande"
 
 #, no-c-format
-msgid "Brazil"
-msgstr "Brasilien"
-
-#, no-c-format
 msgid "Bahamas"
 msgstr "Bahamas"
 
@@ -11471,10 +11715,6 @@ msgid "Belize"
 msgstr "Belize"
 
 #, no-c-format
-msgid "Canada"
-msgstr "Kanada"
-
-#, no-c-format
 msgid "Cocos Islands"
 msgstr "Kokosinseln"
 
@@ -11491,10 +11731,6 @@ msgid "Congo-Brazzaville"
 msgstr "Kongo-Brazzaville"
 
 #, no-c-format
-msgid "Switzerland"
-msgstr "Schweiz"
-
-#, no-c-format
 msgid "Côte d'Ivoire"
 msgstr "Côte d’Ivoire"
 
@@ -11503,20 +11739,12 @@ msgid "Cook Islands"
 msgstr "Cookinseln"
 
 #, no-c-format
-msgid "Chile"
-msgstr "Chile"
-
-#, no-c-format
 msgid "Cameroon"
 msgstr "Kamerun"
 
 #, no-c-format
 msgid "China"
 msgstr "China"
-
-#, no-c-format
-msgid "Colombia"
-msgstr "Kolumbien"
 
 #, no-c-format
 msgid "Costa Rica"
@@ -11543,20 +11771,8 @@ msgid "Cyprus"
 msgstr "Zypern"
 
 #, no-c-format
-msgid "Czechia"
-msgstr "Tschechien"
-
-#, no-c-format
-msgid "Germany"
-msgstr "Deutschland"
-
-#, no-c-format
 msgid "Djibouti"
 msgstr "Dschibuti"
-
-#, no-c-format
-msgid "Denmark"
-msgstr "Dänemark"
 
 #, no-c-format
 msgid "Dominica"
@@ -11575,10 +11791,6 @@ msgid "Ecuador"
 msgstr "Ecuador"
 
 #, no-c-format
-msgid "Estonia"
-msgstr "Estland"
-
-#, no-c-format
 msgid "Egypt"
 msgstr "Ägypten"
 
@@ -11591,16 +11803,8 @@ msgid "Eritrea"
 msgstr "Eritrea"
 
 #, no-c-format
-msgid "Spain"
-msgstr "Spanien"
-
-#, no-c-format
 msgid "Ethiopia"
 msgstr "Äthiopien"
-
-#, no-c-format
-msgid "Finland"
-msgstr "Finnland"
 
 #, no-c-format
 msgid "Fiji"
@@ -11619,16 +11823,8 @@ msgid "Faroe Islands"
 msgstr "Färöer"
 
 #, no-c-format
-msgid "France"
-msgstr "Frankreich"
-
-#, no-c-format
 msgid "Gabon"
 msgstr "Gabun"
-
-#, no-c-format
-msgid "United Kingdom"
-msgstr "Vereinigtes Königreich"
 
 #, no-c-format
 msgid "Grenada"
@@ -11675,10 +11871,6 @@ msgid "Equatorial Guinea"
 msgstr "Äquatorialguinea"
 
 #, no-c-format
-msgid "Greece"
-msgstr "Griechenland"
-
-#, no-c-format
 msgid "South Georgia"
 msgstr "Südgeorgien und die Südlichen Sandwichinseln"
 
@@ -11711,36 +11903,16 @@ msgid "Honduras"
 msgstr "Honduras"
 
 #, no-c-format
-msgid "Croatia"
-msgstr "Kroatien"
-
-#, no-c-format
 msgid "Haiti"
 msgstr "Haiti"
-
-#, no-c-format
-msgid "Hungary"
-msgstr "Ungarn"
 
 #, no-c-format
 msgid "Indonesia"
 msgstr "Indonesien"
 
 #, no-c-format
-msgid "Ireland"
-msgstr "Irland"
-
-#, no-c-format
-msgid "Israel"
-msgstr "Israel"
-
-#, no-c-format
 msgid "Isle of Man"
 msgstr "Isle of Man"
-
-#, no-c-format
-msgid "India"
-msgstr "Indien"
 
 #, no-c-format
 msgid "British Indian Ocean Territory"
@@ -11755,14 +11927,6 @@ msgid "Iran"
 msgstr "Iran"
 
 #, no-c-format
-msgid "Iceland"
-msgstr "Island"
-
-#, no-c-format
-msgid "Italy"
-msgstr "Italien"
-
-#, no-c-format
 msgid "Jersey"
 msgstr "Jersey"
 
@@ -11773,14 +11937,6 @@ msgstr "Jamaika"
 #, no-c-format
 msgid "Jordan"
 msgstr "Jordanien"
-
-#, no-c-format
-msgid "Japan"
-msgstr "Japan"
-
-#, no-c-format
-msgid "Kenya"
-msgstr "Kenia"
 
 #, no-c-format
 msgid "Kyrgyzstan"
@@ -11851,24 +12007,8 @@ msgid "Lesotho"
 msgstr "Lesotho"
 
 #, no-c-format
-msgid "Lithuania"
-msgstr "Litauen"
-
-#, no-c-format
-msgid "Luxembourg"
-msgstr "Luxemburg"
-
-#, no-c-format
-msgid "Latvia"
-msgstr "Lettland"
-
-#, no-c-format
 msgid "Libya"
 msgstr "Libyen"
-
-#, no-c-format
-msgid "Morocco"
-msgstr "Marokko"
 
 #, no-c-format
 msgid "Monaco"
@@ -11947,20 +12087,12 @@ msgid "Malawi"
 msgstr "Malawi"
 
 #, no-c-format
-msgid "Mexico"
-msgstr "Mexiko"
-
-#, no-c-format
 msgid "Malaysia"
 msgstr "Malaysia"
 
 #, no-c-format
 msgid "Mozambique"
 msgstr "Mosambik"
-
-#, no-c-format
-msgid "Namibia"
-msgstr "Namibia"
 
 #, no-c-format
 msgid "New Caledonia"
@@ -11983,14 +12115,6 @@ msgid "Nicaragua"
 msgstr "Nicaragua"
 
 #, no-c-format
-msgid "Netherlands"
-msgstr "Niederlande"
-
-#, no-c-format
-msgid "Norway"
-msgstr "Norwegen"
-
-#, no-c-format
 msgid "Nepal"
 msgstr "Nepal"
 
@@ -12001,10 +12125,6 @@ msgstr "Nauru"
 #, no-c-format
 msgid "Niue"
 msgstr "Niue"
-
-#, no-c-format
-msgid "New Zealand"
-msgstr "Neuseeland"
 
 #, no-c-format
 msgid "Oman"
@@ -12035,10 +12155,6 @@ msgid "Pakistan"
 msgstr "Pakistan"
 
 #, no-c-format
-msgid "Poland"
-msgstr "Polen"
-
-#, no-c-format
 msgid "Saint Pierre and Miquelon"
 msgstr "St. Pierre und Miquelon"
 
@@ -12055,10 +12171,6 @@ msgid "Palestine"
 msgstr "Palästinensische Autonomiegebiete"
 
 #, no-c-format
-msgid "Portugal"
-msgstr "Portugal"
-
-#, no-c-format
 msgid "Palau"
 msgstr "Palau"
 
@@ -12073,18 +12185,6 @@ msgstr "Katar"
 #, no-c-format
 msgid "Réunion"
 msgstr "Réunion"
-
-#, no-c-format
-msgid "Romania"
-msgstr "Rumänien"
-
-#, no-c-format
-msgid "Serbia"
-msgstr "Serbien"
-
-#, no-c-format
-msgid "Russia"
-msgstr "Russland"
 
 #, no-c-format
 msgid "Rwanda"
@@ -12107,10 +12207,6 @@ msgid "Sudan"
 msgstr "Sudan"
 
 #, no-c-format
-msgid "Sweden"
-msgstr "Schweden"
-
-#, no-c-format
 msgid "Singapore"
 msgstr "Singapur"
 
@@ -12119,16 +12215,8 @@ msgid "Saint Helena"
 msgstr "St. Helena"
 
 #, no-c-format
-msgid "Slovenia"
-msgstr "Slowenien"
-
-#, no-c-format
 msgid "Svalbard and Jan Mayen"
 msgstr "Spitzbergen und Jan Mayen"
-
-#, no-c-format
-msgid "Slovakia"
-msgstr "Slowakei"
 
 #, no-c-format
 msgid "Sierra Leone"
@@ -12239,24 +12327,12 @@ msgid "Tanzania"
 msgstr "Tansania"
 
 #, no-c-format
-msgid "Ukraine"
-msgstr "Ukraine"
-
-#, no-c-format
 msgid "Uganda"
 msgstr "Uganda"
 
 #, no-c-format
 msgid "U.S. Outlying Islands"
 msgstr "Amerikanische Überseeinseln"
-
-#, no-c-format
-msgid "United States"
-msgstr "Vereinigte Staaten"
-
-#, no-c-format
-msgid "Uruguay"
-msgstr "Uruguay"
 
 #, no-c-format
 msgid "Uzbekistan"
@@ -12311,24 +12387,12 @@ msgid "Mayotte"
 msgstr "Mayotte"
 
 #, no-c-format
-msgid "South Africa"
-msgstr "Südafrika"
-
-#, no-c-format
 msgid "Zambia"
 msgstr "Sambia"
 
 #, no-c-format
 msgid "Zimbabwe"
 msgstr "Simbabwe"
-
-#. the backup is there, but on purpose without the files the
-#. loggers are writing right now: say so, and which ones
-msgid "Backup complete."
-msgstr "Sicherung abgeschlossen."
-
-msgid "Left out, being written right now:"
-msgstr "Ausgelassen, wird gerade geschrieben:"
 
 msgid "Don't use"
 msgstr "Nicht verwenden"
@@ -12721,25 +12785,6 @@ msgstr "Schnellscan Naturfarbe"
 msgid "No satellite imagery here right now"
 msgstr "Hier ist gerade kein Satellitenbild verfügbar"
 
-msgid "Countries"
-msgstr "Länder"
-
-msgid "Show only the files of these countries - the same selection for maps, waypoints and airspaces, kept in the profile.  Files that concern every country stay listed."
-msgstr ""
-"Nur die Dateien dieser Länder anzeigen — dieselbe Auswahl für Karten, Wegpu"
-"nkte und Lufträume, im Profil gespeichert. Dateien, die jedes Land betreffe"
-"n, bleiben aufgelistet."
-
-msgid "Search"
-msgstr "Suche"
-
-msgid "Show only the files whose name or description contains this text."
-msgstr ""
-"Nur Dateien anzeigen, deren Name oder Beschreibung diesen Text enthält."
-
-msgid "No file matches the filter."
-msgstr "Keine Datei entspricht dem Filter."
-
 msgid "Complete"
 msgstr "Abgeschlossen"
 
@@ -12847,7 +12892,6 @@ msgstr ""
 "ist blau, während Ballast abgelassen wird. Antippen, um den Ballast zu ände"
 "rn."
 
-
 #, no-c-format
 msgctxt "Observation"
 msgid "XCSoar"
@@ -12875,7 +12919,6 @@ msgstr ""
 
 msgid "No current contest entry."
 msgstr ""
-
 
 msgid "Sign-in was denied."
 msgstr ""
@@ -12937,7 +12980,6 @@ msgstr ""
 
 msgid "Press Enter to take the selected InfoBox, move it with the cursor keys and press Enter again to put it down.  Hold Enter, or press it twice without moving, to choose a different InfoBox for that position."
 msgstr ""
-
 
 msgid "Point the camera at a task QR code"
 msgstr "Kamera auf einen Aufgaben-QR-Code richten"
@@ -13093,3 +13135,976 @@ msgid "When XCSoar starts, declare the active task to each logger once that logg
 msgstr ""
 msgid "Could not activate the downloaded task."
 msgstr ""
+
+msgid "- Complete System Data Transfers"
+msgstr "- Komplette System-Datenübertragung"
+
+msgid "A web page was downloaded instead of the file - the address in the repository is probably wrong."
+msgstr "Statt der Datei wurde eine Webseite heruntergeladen - die Adresse im Repository ist vermutlich falsch."
+
+msgid "Another profile was activated."
+msgstr "Ein anderes Profil wurde aktiviert."
+
+msgid "Backup Image"
+msgstr "Abbild sichern"
+
+msgid "Backup System"
+msgstr "System sichern"
+
+msgid "Backup: OpenVario System to USB"
+msgstr "Sichern: OpenVario-System auf USB"
+
+msgid "Brightness"
+msgstr "Helligkeit"
+
+msgid "Brightness Display OpenVario"
+msgstr "Helligkeit des OpenVario-Displays"
+
+msgid "Calibrate Sensors"
+msgstr "Sensoren kalibrieren"
+
+msgid "Calibrate Touch"
+msgstr "Touchscreen kalibrieren"
+
+msgid "Changes to configuration saved."
+msgstr "Änderungen an der Konfiguration gespeichert."
+
+msgid "Config file"
+msgstr "Konfigurationsdatei"
+
+msgid "Could not re-acquire device after reboot."
+msgstr "Gerät war nach dem Neustart nicht wieder erreichbar."
+
+msgid "Current OpenSoar"
+msgstr "Aktuelles OpenSoar"
+
+msgid "Current firmware file version of OpenVario"
+msgstr "Version der OpenVario-Firmware-Datei"
+
+msgid "Current firmware version of OpenVario"
+msgstr "Aktuelle Firmware-Version des OpenVario"
+
+msgid "Default Key Configuration"
+msgstr "Standard-Tastenbelegung"
+
+msgid "Device did not reconnect after reboot."
+msgstr "Gerät hat sich nach dem Neustart nicht wieder verbunden."
+
+msgid "Device name"
+msgstr "Gerätename"
+
+msgid "Devices in the profile"
+msgstr "Geräte im Profil"
+
+msgid "Distance of one mouse step in mouse mode, in quarters of the distance in the key layout. Smaller values place the cursor more precisely."
+msgstr "Weg eines Mausschritts im Mausmodus, in Vierteln des Wegs im Tastenlayout. Kleinere Werte setzen den Mauszeiger genauer."
+
+msgid "Double click time"
+msgstr "Doppelklick-Zeit"
+
+msgid "How long a button has to be held for its long press action. The reset with the Enter button keeps its 2 s."
+msgstr "Wie lange eine Taste für ihre Aktion bei langem Druck gehalten werden muss. Der Neustart mit der Enter-Taste bleibt bei 2 s."
+
+msgid "Long press time"
+msgstr "Zeit für langen Druck"
+
+msgid "Mouse step"
+msgstr "Mausschritt"
+
+msgid "Test versions"
+msgstr "Testversionen"
+
+msgid ""
+"Also offer the OpenSoar test versions and OpenVario test images in the "
+"download lists.  They are meant for testers: a test version may still have "
+"errors."
+msgstr ""
+"Auch die Testversionen von OpenSoar und die Test-Images für das OpenVario in "
+"den Download-Listen anbieten.  Sie sind für Tester gedacht: eine "
+"Testversion kann noch Fehler enthalten."
+
+msgid "Display Settings"
+msgstr "Display-Einstellungen"
+
+msgid "Download IGC Files"
+msgstr "IGC-Dateien herunterladen"
+
+msgid "Download files"
+msgstr "Dateien herunterladen"
+
+msgid "Enable the SSH Connection"
+msgstr "SSH-Zugang aktivieren"
+
+msgid "Enable the SensorD"
+msgstr "SensorD aktivieren"
+
+msgid "Enable the Settings Page"
+msgstr "Einstellungsseite aktivieren"
+
+msgid "Enable the VarioD"
+msgstr "VarioD aktivieren"
+
+msgid "Enabling the tTouch Screen"
+msgstr "Touchscreen aktivieren"
+
+msgid "Failed to activate the profile."
+msgstr "Das Profil konnte nicht aktiviert werden."
+
+msgid "File Transfers"
+msgstr "Dateiübertragung"
+
+msgid "Frequency Card"
+msgstr "Frequenzkarte"
+
+msgid "How long the profile dialog waits at startup before it continues with the preselected profile.  Any input stops the countdown; zero waits for the user."
+msgstr "Wie lange der Profildialog beim Start wartet, bevor er mit dem vorausgewählten Profil fortfährt.  Jede Eingabe stoppt den Countdown; bei Null wartet er auf den Benutzer."
+
+msgid "Image Backup to USB (WIP)"
+msgstr "Abbild-Sicherung auf USB (in Arbeit)"
+
+msgid "Keep the NMEA devices and their ports in the profile, the way XCSoar does it, instead of in the device port file.  For a machine that flies with more than one set of instruments.  Takes effect on the next start."
+msgstr "NMEA-Geräte und ihre Ports wie bei XCSoar im Profil halten statt in der Geräteport-Datei.  Für ein Gerät, das mit mehr als einem Instrumentensatz fliegt.  Wirkt ab dem nächsten Start."
+
+msgid "Key Configuration"
+msgstr "Tastenbelegung"
+
+msgid "No active device."
+msgstr "Kein aktives Gerät."
+
+msgid "No frequency list is loaded.  Select one under System > Site Files > Radio frequencies."
+msgstr "Keine Frequenzliste geladen.  Auswahl unter System > Standortdateien > Funkfrequenzen."
+
+msgid "No place for device settings on this system."
+msgstr "Auf diesem System gibt es keinen Ort für Geräteeinstellungen."
+
+msgid "OpenVario Extra menu "
+msgstr "OpenVario-Extramenü "
+
+msgid "OpenVario File Transfers"
+msgstr "OpenVario-Dateiübertragung"
+
+msgid "Program Timeout"
+msgstr "Programm-Timeout"
+
+msgid "Program file doesnt exist!"
+msgstr "Programmdatei existiert nicht!"
+
+msgid "Radio frequencies"
+msgstr "Funkfrequenzen"
+
+msgid "Re-Connect"
+msgstr "Neu verbinden"
+
+msgid "User (custom keys)"
+msgstr "Benutzer (eigene Tasten)"
+
+#, c-format
+msgid "Layout %u"
+msgstr "Layout %u"
+
+msgid "SteFly Remote Stick"
+msgstr "SteFly Remote Stick"
+
+msgid "Reboot Remote Stick"
+msgstr "Remote Stick neu starten"
+
+msgid "Rebooting Remote Stick"
+msgstr "Remote Stick startet neu"
+
+msgid "Rebooting, please wait..."
+msgstr "Gerät startet neu, bitte warten..."
+
+msgid "Reopen left no active device."
+msgstr "Nach dem Neuöffnen ist kein Gerät aktiv."
+
+msgid "Restart now?"
+msgstr "Jetzt neu starten?"
+
+msgid "The program restarts now."
+msgstr "Das Programm startet jetzt neu."
+
+msgid "The program quits now, please start it again."
+msgstr "Das Programm wird jetzt beendet, bitte neu starten."
+
+msgid "Restarting, please wait..."
+msgstr "Programm startet neu, bitte warten..."
+
+msgid "Restore %s"
+msgstr "%s wiederherstellen"
+
+msgid "Restore System"
+msgstr "System wiederherstellen"
+
+msgid "Restore complete."
+msgstr "Wiederherstellung abgeschlossen."
+
+msgid "Restore: OpenVario <- USB"
+msgstr "Wiederherstellen: OpenVario <- USB"
+
+msgid "Restore: OpenVario System from USB"
+msgstr "Wiederherstellen: OpenVario-System von USB"
+
+msgid "Rotation Display OpenVario"
+msgstr "Ausrichtung des OpenVario-Displays"
+
+msgid "Save: OpenVario -> USB"
+msgstr "Sichern: OpenVario -> USB"
+
+msgid "Saved and visible"
+msgstr "Gespeichert und sichtbar"
+
+msgid "Saved, but not visible"
+msgstr "Gespeichert, aber nicht sichtbar"
+
+msgid "Serial number"
+msgstr "Seriennummer"
+
+msgid "Settings Enabled"
+msgstr "Einstellungen aktiviert"
+
+msgid "Shutdown"
+msgstr "Ausschalten"
+
+msgid "Start OpenSoar"
+msgstr "OpenSoar starten"
+
+msgid "Start OpenSoar (Club)"
+msgstr "OpenSoar starten (Club)"
+
+msgid "Start XCSoar"
+msgstr "XCSoar starten"
+
+msgid "Start and leave the program the way XCSoar does it: the fly/simulator prompt at every start, the profile dialog only when it is needed and without a countdown, and a plain question when quitting.  Takes effect on the next start."
+msgstr "Programmstart und Beenden wie bei XCSoar: die Fliegen/Simulator-Frage bei jedem Start, der Profildialog nur bei Bedarf und ohne Countdown, beim Beenden eine einfache Rückfrage.  Wirkt ab dem nächsten Start."
+
+msgid "Startup timeout"
+msgstr "Start-Timeout"
+
+msgid "Switching off, please wait..."
+msgstr "Ausschalten, bitte warten..."
+
+msgid "System Info"
+msgstr "Systeminfo"
+
+msgid "System Settings"
+msgstr "Systemeinstellungen"
+
+msgid "The change takes effect on the next start."
+msgstr "Die Änderung wirkt ab dem nächsten Start."
+
+msgid "The downloaded file cannot be read."
+msgstr "Die heruntergeladene Datei lässt sich nicht lesen."
+
+msgid "The downloaded file does not look like the type the repository says it is."
+msgstr "Die heruntergeladene Datei sieht nicht nach dem Typ aus, den das Repository angibt."
+
+msgid "The downloaded file is empty."
+msgstr "Die heruntergeladene Datei ist leer."
+
+msgid "The frequency list shown by the frequency card: one station per line, \"name : frequency\", or a JSON file with a \"stations\" array."
+msgstr "Die Frequenzliste der Frequenzkarte: eine Station pro Zeile, \"Name : Frequenz\", oder eine JSON-Datei mit einem \"stations\"-Feld."
+
+msgid "The repository entry \"%s\" has no file name extension that fits its type.  The file would be downloaded but not found again."
+msgstr "Der Repository-Eintrag \"%s\" hat keine zum Typ passende Dateiendung.  Die Datei würde heruntergeladen, aber nie wiedergefunden."
+
+msgid "This profile is already in use."
+msgstr "Dieses Profil wird bereits verwendet."
+
+msgid "Time within which a second click counts as a double click. Longer is more forgiving with gloves, shorter makes the single click of buttons with a double click action react faster."
+msgstr "Zeit, innerhalb der ein zweiter Klick als Doppelklick zählt. Länger verzeiht mehr mit Handschuhen, kürzer lässt den einfachen Klick von Tasten mit Doppelklick-Aktion schneller reagieren."
+
+msgid "Timeout for Program Start."
+msgstr "Timeout für den Programmstart."
+
+msgid "Touch enabled"
+msgstr "Touch aktiviert"
+
+msgid "Update System"
+msgstr "System aktualisieren"
+
+msgid "Upgrade Firmware"
+msgstr "Firmware aktualisieren"
+
+msgid "Upgrade Firmware (.img.gz) "
+msgstr "Firmware aktualisieren (.img.gz) "
+
+msgid "Upgrade Firmware (temp.)"
+msgstr "Firmware aktualisieren (temp.)"
+
+msgid "Upload IGC Files to USB (WIP)"
+msgstr "IGC-Dateien auf USB kopieren (in Arbeit)"
+
+msgid "Waiting for stick to reboot…"
+msgstr "Warte auf den Neustart des Sticks…"
+
+msgid "Waiting for stick to reconnect…"
+msgstr "Warte, bis sich der Stick wieder verbindet…"
+
+msgid "Wifi"
+msgstr "WLAN"
+
+msgid "XCSoar behaviour"
+msgstr "XCSoar-Verhalten"
+
+msgid "Frequency\nCard"
+msgstr "Frequenz-\nkarte"
+
+msgid "Info\nPage 2/4"
+msgstr "Info\nSeite 2/4"
+
+msgid "Info\nPage 3/4"
+msgstr "Info\nSeite 3/4"
+
+msgid "Info\nPage 4/4"
+msgstr "Info\nSeite 4/4"
+
+msgctxt "Setting"
+msgid "System"
+msgstr "System"
+
+msgctxt "Menu"
+msgid "System"
+msgstr "System"
+
+msgid "Visit us at:"
+msgstr "Mehr im Web:"
+
+msgid "Wind - live speed"
+msgstr "Wind - Live-Geschwindigkeit"
+
+msgid "Live Wind"
+msgstr "Live-Wind"
+
+msgid "Speed of the instantaneous wind reported by an external sensor (Anemoi, ...), unfiltered; the bearing in the comment."
+msgstr "Geschwindigkeit des momentanen Windes von einem externen Sensor (Anemoi, ...), ungefiltert; die Richtung im Kommentar."
+
+msgid "Wind - live bearing"
+msgstr "Wind - Live-Richtung"
+
+msgid "Bearing of the instantaneous wind reported by an external sensor (Anemoi, ...), unfiltered; the speed in the comment."
+msgstr "Richtung des momentanen Windes von einem externen Sensor (Anemoi, ...), ungefiltert; die Geschwindigkeit im Kommentar."
+
+msgid "Wind - internal estimate"
+msgstr "Wind - interne Schätzung"
+
+msgid "Int Wind"
+msgstr "Int. Wind"
+
+msgid "The wind XCSoar estimates itself from circling and from the EKF, whatever the effective wind is set to (external sensor, manual)."
+msgstr "Der Wind, den XCSoar selbst aus dem Kreisen und dem EKF schätzt - unabhängig davon, woher der wirksame Wind kommt (externer Sensor, manuell)."
+
+msgid "Wind - zig-zag estimate"
+msgstr "Wind - Zick-Zack-Schätzung"
+
+msgid "ZigZag Wind"
+msgstr "ZickZack-Wind"
+
+msgid "The wind of the zig-zag (EKF) estimator, shown while it is the source of the effective wind."
+msgstr "Der Wind des Zick-Zack-Schätzers (EKF), angezeigt, solange er die Quelle des wirksamen Windes ist."
+
+msgid "Page number"
+msgstr "Seitennummer"
+
+msgid ""
+"Number of the page on display and the number of pages, with the kind of "
+"the page in the comment."
+msgstr ""
+"Nummer der angezeigten Seite und Anzahl der Seiten, die Art der Seite im "
+"Kommentar."
+
+msgid "STF switch"
+msgstr "STF-Schalter"
+
+msgid "STF"
+msgstr "STF"
+
+msgid ""
+"Speed to fly or vario: as switched with the STF switch (keys S, V and T of "
+"the remote stick), otherwise as the connected vario reports it."
+msgstr ""
+"Sollfahrt oder Vario: wie mit dem STF-Schalter umgeschaltet (Tasten S, V und "
+"T des Remote Sticks), sonst wie das angeschlossene Vario es meldet."
+
+msgid "Bugs setting"
+msgstr "Mücken-Einstellung"
+
+msgid "The bugs setting: 100 % is a clean wing."
+msgstr "Die Mücken-Einstellung: 100 % ist ein sauberer Flügel."
+
+msgid "True heading"
+msgstr "Rechtweisender Steuerkurs"
+
+msgid "True heading from the attitude sensor of a connected device."
+msgstr "Rechtweisender Steuerkurs vom Lagesensor eines angeschlossenen Geräts."
+
+msgid "Water ballast"
+msgstr "Wasserballast"
+
+msgid "Water ballast in litres, with the share of the maximum in the comment."
+msgstr "Wasserballast in Litern, der Anteil am Maximum im Kommentar."
+
+msgid "Show only the InfoBoxes of these groups when choosing a content."
+msgstr "Nur die InfoBoxen dieser Gruppen bei der Auswahl eines Inhalts zeigen."
+
+msgid "Ground"
+msgstr "Boden"
+
+msgid "After"
+msgstr "Danach"
+
+msgid "How the quick menu arranges its buttons."
+msgstr "Wie das Schnellmenü seine Knöpfe anordnet."
+
+msgid "XCSoar"
+msgstr "XCSoar"
+
+msgid "Three columns, the buttons in the order of their locations, page by page."
+msgstr "Drei Spalten, die Knöpfe in der Reihenfolge ihrer Plätze, Seite für Seite."
+
+msgid "Dynamic"
+msgstr "Dynamisch"
+
+msgid "A framed block of 3 x 5 buttons (locations 1 to 15, location 1 in the centre) stays in the middle of the screen, in portrait and landscape alike; the other buttons fill the space around it, the lower locations closer to it."
+msgstr "Ein umrahmter Block aus 3 x 5 Knöpfen (Plätze 1 bis 15, Platz 1 in der Mitte) bleibt in der Bildschirmmitte, hochkant wie quer; die übrigen Knöpfe füllen den Platz darum herum, die niedrigeren Plätze näher am Block."
+
+msgid "Audio / MC"
+msgstr "Audio / MC"
+
+msgid "Flight\nOverview"
+msgstr "Flug-\nübersicht"
+
+msgid "Task restarted"
+msgstr "Aufgabe neu gestartet"
+
+msgid "Task\nRestart"
+msgstr "Aufgabe\nneu starten"
+
+msgid "Upload"
+msgstr "Hochladen"
+
+msgid "Map\nDisplay"
+msgstr "Karten-\nanzeige"
+
+msgid "Page settings"
+msgstr "Seiteneinstellungen"
+
+msgid ""
+"Show the airspaces on the map.  This is not saved: after a restart the "
+"airspaces are shown again."
+msgstr ""
+"Lufträume auf der Karte anzeigen.  Das wird nicht gespeichert: nach einem "
+"Neustart sind die Lufträume wieder sichtbar."
+
+msgid "Show the names and limits of the airspaces on the map."
+msgstr "Namen und Grenzen der Lufträume auf der Karte anzeigen."
+
+msgid "Zoom the map automatically to show the next waypoint."
+msgstr "Die Karte automatisch so zoomen, dass der nächste Wegpunkt sichtbar ist."
+
+msgid ""
+"As many columns as fit, every button at its location, and a list of its "
+"own for ground, flight and after landing."
+msgstr ""
+"So viele Spalten wie Platz haben, jeder Knopf an seinem Platz, und eine "
+"eigene Liste für Boden, Flug und nach der Landung."
+
+msgid "Device setting"
+msgstr "Geräteeinstellung"
+
+msgid ""
+"The resolution of this display, for displays that report a wrong size.  It "
+"applies from the start screen on; a profile with a resolution of its own "
+"overrides it.  Takes effect on the next start."
+msgstr ""
+"Die Auflösung dieses Bildschirms, für Bildschirme, die eine falsche Größe "
+"melden.  Sie gilt schon ab dem Startbildschirm; ein Profil mit eigener "
+"Auflösung überschreibt sie.  Wirkt ab dem nächsten Start."
+
+msgid "Thin lines"
+msgstr "Dünne Linien"
+
+
+msgid ""
+"Draw all outlines thin, whatever their border width, and fill only the "
+"airspaces that cause a warning or that the glider is inside."
+msgstr ""
+"Alle Umrisse dünn zeichnen, unabhängig von ihrer Randbreite, und nur die "
+"Lufträume füllen, die eine Warnung auslösen oder in denen sich das "
+"Segelflugzeug befindet."
+
+msgid ""
+"The MacCready setting: the climb rate expected in the next thermal.  Setting "
+"it here switches auto MacCready off."
+msgstr ""
+"Der MacCready-Wert: das im nächsten Bart erwartete Steigen.  Eine Eingabe "
+"hier schaltet den automatischen MacCready aus."
+
+msgid "Terrain and topography"
+msgstr "Gelände und Topographie"
+
+msgid "Terrain and topography as configured in the map settings."
+msgstr "Gelände und Topographie wie in den Karteneinstellungen eingestellt."
+
+msgid "Topography only"
+msgstr "Nur Topographie"
+
+msgid "Topography on a plain background, without terrain."
+msgstr "Topographie auf einfarbigem Hintergrund, ohne Gelände."
+
+msgid "Empty"
+msgstr "Leer"
+
+msgid "A plain background without terrain and topography."
+msgstr "Ein einfarbiger Hintergrund ohne Gelände und Topographie."
+
+msgid ""
+"OpenStreetMap tiles instead of terrain and topography. The tiles are "
+"downloaded while online and kept in the cache."
+msgstr ""
+"OpenStreetMap-Kacheln statt Gelände und Topographie. Die Kacheln werden "
+"geladen, solange eine Verbindung besteht, und im Cache gehalten."
+
+msgid "Base map"
+msgstr "Grundkarte"
+
+msgid ""
+"What the map draws underneath airspaces, waypoints and the task on this "
+"page."
+msgstr ""
+"Was die Karte auf dieser Seite unter Lufträumen, Wegpunkten und der "
+"Aufgabe zeichnet."
+
+msgid ""
+"Records each flight in the log book: takeoff and landing with time and "
+"place, launch, crew, aircraft, free and DMSt distance (Info menu, file "
+"logbook.csv). At startup, the flights of recorded files not yet in the log "
+"book are added, the first time all of them."
+msgstr ""
+"Trägt jeden Flug ins Flugbuch ein: Start und Landung mit Zeit und Ort, "
+"Startart, Besatzung, Flugzeug, freie und DMSt-Strecke (Info-Menü, Datei "
+"logbook.csv). Beim Start werden die Flüge der aufgezeichneten Dateien "
+"ergänzt, die noch nicht im Flugbuch stehen, beim ersten Mal alle."
+
+msgid "Log book: %u flight(s) from %u of %u file(s)"
+msgstr "Flugbuch: %u Flug/Flüge aus %u von %u Datei(en)"
+
+msgid "the rest follows at the next start"
+msgstr "der Rest folgt beim nächsten Start"
+
+msgid ""
+"Build the log book again from all recorded files? The current one is kept "
+"as logbook-DATE.csv in the folder logs, including all changes made by hand."
+msgstr ""
+"Das Flugbuch neu aus allen aufgezeichneten Dateien aufbauen? Das bisherige "
+"bleibt als logbook-DATUM.csv im Ordner logs erhalten, mit allen Änderungen "
+"von Hand."
+
+msgctxt "Logbook"
+msgid "Takeoff"
+msgstr "Start"
+
+msgctxt "Logbook"
+msgid "Landing"
+msgstr "Landung"
+
+msgid "Aircraft"
+msgstr "Flugzeug"
+
+msgid "Free distance"
+msgstr "Freie Strecke"
+
+msgid ""
+"The free distance over up to five turn points (six legs), as the OLC "
+"classic rules score it, and the speed from its first to its last point."
+msgstr ""
+"Die freie Strecke über bis zu fünf Wendepunkte (sechs Schenkel), wie sie "
+"die OLC-Classic-Regeln werten, und die Geschwindigkeit vom ersten bis zum "
+"letzten Punkt."
+
+msgid ""
+"Distance and points by the DMSt rules, with the index of the plane and the "
+"bonus of the shape."
+msgstr ""
+"Strecke und Punkte nach den DMSt-Regeln, mit dem Index des Flugzeugs und "
+"dem Bonus der Streckenform."
+
+msgid "Max. altitude"
+msgstr "Max. Höhe"
+
+msgid "Log file"
+msgstr "Logdatei"
+
+msgid "Flight recorder"
+msgstr "Logger"
+
+msgid "Release"
+msgstr "Ausklinken"
+
+msgid ""
+"The release from the tow or winch, or the end of the engine run of a self-"
+"launch: the scored flight begins here."
+msgstr ""
+"Das Ausklinken aus Schlepp oder Winde oder das Ende des Motorlaufs beim "
+"Eigenstart: hier beginnt der gewertete Flug."
+
+msgid ""
+"The manufacturer code, the serial number and the type from the header of "
+"the IGC file."
+msgstr "Herstellerkennung, Seriennummer und Typ aus dem Kopf der IGC-Datei."
+
+msgid "Launch"
+msgstr "Startart"
+
+msgid "Winch"
+msgstr "Winde"
+
+msgid "Aerotow"
+msgstr "F-Schlepp"
+
+msgid "Self-launch"
+msgstr "Eigenstart"
+
+msgid "Estimated from the climb after the takeoff; correct it if it is wrong."
+msgstr ""
+"Aus dem Steigen nach dem Start geschätzt; bitte korrigieren, wenn sie nicht "
+"stimmt."
+
+msgid "Co-pilot"
+msgstr "Begleiter"
+
+msgid "Remark"
+msgstr "Bemerkung"
+
+msgid "Triangle"
+msgstr "Dreieck"
+
+msgid "Delete this flight from the log book?"
+msgstr "Diesen Flug aus dem Flugbuch löschen?"
+
+msgid "Recorder 1 device"
+msgstr "Gerät von Recorder 1"
+
+msgid "Recorder 2 device"
+msgstr "Gerät von Recorder 2"
+
+msgid ""
+"The device the recorder is connected to; its driver is the type of the "
+"recorder. A while after the landing, the newest flight is downloaded from it "
+"into the log book."
+msgstr ""
+"Das Gerät, an dem der Recorder angeschlossen ist; sein Treiber ist der Typ "
+"des Recorders. Eine Weile nach der Landung wird der neueste Flug von dort "
+"ins Flugbuch geladen."
+
+#, c-format
+msgid "Recorder %u: flight downloaded"
+msgstr "Recorder %u: Flug heruntergeladen"
+
+msgid "No device is set for this recorder in the logger settings."
+msgstr "Für diesen Recorder ist in den Logger-Einstellungen kein Gerät gewählt."
+
+msgid "Recorder 1\nDownload"
+msgstr "Recorder 1\nauslesen"
+
+msgid "Recorder 2\nDownload"
+msgstr "Recorder 2\nauslesen"
+
+msgid "This image is not in the download directory; only downloaded images can be deleted here."
+msgstr "Dieses Image liegt nicht im Download-Verzeichnis; hier lassen sich nur heruntergeladene Images löschen."
+
+msgid "Delete this image?"
+msgstr "Dieses Image löschen?"
+
+msgid "Failed to delete the image."
+msgstr "Das Image konnte nicht gelöscht werden."
+
+msgid "Show all"
+msgstr "Alle zeigen"
+
+#, c-format
+msgid "%s only"
+msgstr "Nur %s"
+
+msgid "Upgrade firmware"
+msgstr "Firmware aktualisieren"
+
+msgid "Choose the image to upgrade to.  Images are looked for in the download directory and on the USB stick (openvario/images)."
+msgstr "Das Image wählen, auf das aktualisiert werden soll.  Gesucht wird im Download-Verzeichnis und auf dem USB-Stick (openvario/images)."
+
+#, c-format
+msgid "Upgrade the firmware to\n%s?\n\n%s quits and the upgrade starts; the device reboots afterwards."
+msgstr "Firmware aktualisieren auf\n%s?\n\n%s wird beendet und die Aktualisierung beginnt; danach startet das Gerät neu."
+
+#, c-format
+msgid "Copying to the download directory: %s"
+msgstr "Kopieren ins Download-Verzeichnis: %s"
+
+#, c-format
+msgid "Copying: %s"
+msgstr "Kopieren: %s"
+
+msgid "The OpenVario image this device is running.  Click to choose or download another image and upgrade to it: the program quits and the upgrade starts."
+msgstr "Das OpenVario-Image, das auf diesem Gerät läuft.  Ein Klick wählt ein anderes Image (oder lädt es herunter) und aktualisiert darauf: das Programm wird beendet und die Aktualisierung beginnt."
+
+msgid "The program could not be executed."
+msgstr "Das Programm ließ sich nicht ausführen."
+
+#, c-format
+msgid "The program ended with exit code %d."
+msgstr "Das Programm endete mit dem Rückgabewert %d."
+
+#, c-format
+msgid "The program was ended by signal %d."
+msgstr "Das Programm wurde durch Signal %d beendet."
+
+msgid "The program ended without reporting an error."
+msgstr "Das Programm endete, ohne einen Fehler zu melden."
+
+msgid "It was started too often within a short time."
+msgstr "Er wurde in kurzer Zeit zu oft gestartet."
+
+msgid "systemd could not prepare its start, for instance because a file or directory is missing."
+msgstr "systemd konnte den Start nicht vorbereiten, zum Beispiel weil eine Datei oder ein Verzeichnis fehlt."
+
+#, c-format
+msgid "systemd reports \"%s\"."
+msgstr "systemd meldet „%s“."
+
+msgid "It stopped again right after the start."
+msgstr "Er hat sich gleich nach dem Start wieder beendet."
+
+msgid "A service it needs could not be started."
+msgstr "Ein Dienst, den er braucht, ließ sich nicht starten."
+
+#, c-format
+msgid "A service it needs could not be started: %s"
+msgstr "Ein Dienst, den er braucht, ließ sich nicht starten: %s"
+
+msgid "systemd reports the start as failed."
+msgstr "systemd meldet den Start als fehlgeschlagen."
+
+msgid "systemd gave up waiting for the start."
+msgstr "systemd hat das Warten auf den Start aufgegeben."
+
+msgid "The start was canceled."
+msgstr "Der Start wurde abgebrochen."
+
+#, c-format
+msgid "%s (%s) could not be started."
+msgstr "%s (%s) ließ sich nicht starten."
+
+#, c-format
+msgid "Last messages of %s:"
+msgstr "Letzte Meldungen von %s:"
+
+#, c-format
+msgid "No touch screen found (%s)."
+msgstr "Kein Touchscreen gefunden (%s)."
+
+#, c-format
+msgid "The touch screen was not touched for %u seconds, so the calibration was stopped. Is a touch panel connected?"
+msgstr "Der Touchscreen wurde %u Sekunden lang nicht berührt, deshalb wurde die Kalibrierung beendet. Ist ein Touch-Panel angeschlossen?"
+
+#, c-format
+msgid "The calibration took longer than %u minutes and was stopped."
+msgstr "Die Kalibrierung dauerte länger als %u Minuten und wurde beendet."
+
+msgid "The touch screen calibration failed."
+msgstr "Die Kalibrierung des Touchscreens ist fehlgeschlagen."
+
+msgid "Calibrate touch screen"
+msgstr "Touchscreen kalibrieren"
+
+msgid "Touch screen"
+msgstr "Touchscreen"
+
+msgid ""
+"Is a touch panel connected?  The OpenVario cannot find out by itself.  Off, "
+"the controls are drawn for keys and the remote stick, and the touch screen "
+"cannot be calibrated.  The controls change on the next start."
+msgstr ""
+"Ist ein Touchpanel angeschlossen?  Das OpenVario kann das nicht selbst "
+"erkennen.  Aus: Die Bedienelemente werden für Tasten und den Remote-Stick "
+"gezeichnet, und der Touchscreen lässt sich nicht kalibrieren.  Die "
+"Bedienelemente ändern sich beim nächsten Start."
+
+msgid "System backup"
+msgstr "System-Backup"
+
+msgid "Back up"
+msgstr "Sichern"
+
+msgid "Free on the USB stick"
+msgstr "Frei auf dem USB-Stick"
+
+msgid ""
+"The settings are always backed up, together with a list of all files on the "
+"data partition.  Tick the folders to copy as well; large ones take a long "
+"time."
+msgstr ""
+"Die Einstellungen werden immer gesichert, zusammen mit einer Liste aller "
+"Dateien auf der Datenpartition.  Ordner, die zusätzlich kopiert werden "
+"sollen, hier einschalten; große dauern lange."
+
+msgid "This device is not an OpenVario."
+msgstr "Dieses Gerät ist kein OpenVario."
+
+msgid "Start after boot"
+msgstr "Start nach dem Einschalten"
+
+msgid "The program the OpenVario starts when it is switched on.  The change takes effect with the next start of the device."
+msgstr "Das Programm, das das OpenVario nach dem Einschalten startet.  Die Änderung wirkt ab dem nächsten Start des Geräts."
+
+msgid "The enabled devices in the order of their ports.  Click to open the device list."
+msgstr "Die aktivierten Geräte in der Reihenfolge ihrer Ports.  Ein Klick öffnet die Geräteliste."
+
+#, c-format
+msgctxt "Status"
+msgid "Live (%s)"
+msgstr "Live (%s)"
+
+#, c-format
+msgctxt "Status"
+msgid "Live (%s, updating...)"
+msgstr "Live (%s, aktualisiert…)"
+
+msgid "SteFly Rotary Panel"
+msgstr "SteFly Rotary Panel"
+
+msgid "Reboot Rotary Panel"
+msgstr "Rotary Panel neu starten"
+
+msgid "Rebooting Rotary Panel"
+msgstr "Rotary Panel startet neu"
+
+msgid "Waiting for the panel to reboot…"
+msgstr "Warte auf den Neustart des Panels…"
+
+msgid "Waiting for the panel to reconnect…"
+msgstr "Warte, bis sich das Panel wieder verbindet…"
+
+msgid ""
+"The profile in use.  Click to save the configuration and open the profile "
+"list; activating another profile offers a restart, which loads all of its "
+"settings."
+msgstr ""
+"Das verwendete Profil.  Antippen speichert die Konfiguration und öffnet die "
+"Profilliste; wird ein anderes Profil aktiviert, wird ein Neustart "
+"angeboten, der alle seine Einstellungen lädt."
+
+msgid ""
+"The audio vario sound volume.  Each step of 10 percent is 3 dB: 50 percent "
+"sounds clearly softer than 100 percent, 10 percent is quiet but still "
+"audible."
+msgstr ""
+"Die Lautstärke des Audio-Varios.  Jede Stufe von 10 Prozent sind 3 dB: 50 "
+"Prozent klingen deutlich leiser als 100 Prozent, 10 Prozent sind leise, "
+"aber noch hörbar."
+
+msgid ""
+"The volume of the device for media and notifications, which the audio vario "
+"and the spoken messages use.  The same as the volume buttons and the sound "
+"settings of Android, in their steps."
+msgstr ""
+"Die Lautstärke des Geräts für Medien und Benachrichtigungen, die das "
+"Audio-Vario und die Sprachmeldungen verwenden.  Dieselbe wie die "
+"Lautstärketasten und die Toneinstellungen von Android, in deren Stufen."
+
+msgid "Vario sound"
+msgstr "Vario-Ton"
+
+msgid ""
+"Which program plays the vario sound.  Only one of them gets the volume, the "
+"other is set to 0."
+msgstr ""
+"Welches Programm den Vario-Ton spielt.  Nur eines bekommt die Lautstärke, "
+"das andere wird auf 0 gestellt."
+
+msgid "Program"
+msgstr "Programm"
+
+msgid "The program plays the vario sound; variod is set to 0."
+msgstr "Das Programm spielt den Vario-Ton; variod wird auf 0 gestellt."
+
+msgid "OpenVario (variod)"
+msgstr "OpenVario (variod)"
+
+msgid ""
+"The vario daemon of the OpenVario plays the vario sound with the volume set "
+"here; the program's own vario sound is off."
+msgstr ""
+"Der Vario-Dienst des OpenVario spielt den Vario-Ton mit der hier "
+"eingestellten Lautstärke; der eigene Vario-Ton des Programms ist aus."
+
+msgid "Master"
+msgstr "Gesamt"
+
+msgid "Vario: Program"
+msgstr "Vario: Programm"
+
+msgid "Vario: OpenVario"
+msgstr "Vario: OpenVario"
+
+msgid "Audio\n(F1)"
+msgstr "Audio\n(F1)"
+
+msgid "Vario: OpenVario (not found)"
+msgstr "Vario: OpenVario (nicht gefunden)"
+
+msgid "Indicated airspeed"
+msgstr "Angezeigte Fahrt (IAS)"
+
+msgid "The speed the wing feels, as on an airspeed indicator."
+msgstr "Die Fahrt, die der Flügel spürt, wie auf dem Fahrtmesser."
+
+msgid "True airspeed"
+msgstr "Wahre Fahrt (TAS)"
+
+msgid "The speed through the air, corrected for the air density."
+msgstr "Die Geschwindigkeit durch die Luft, um die Luftdichte korrigiert."
+
+msgid "Ground speed"
+msgstr "Grundgeschwindigkeit"
+
+msgid "The speed over the ground from the GPS, which differs from the airspeed by the wind."
+msgstr "Die Geschwindigkeit über Grund vom GPS; sie weicht um den Wind von der Fahrt ab."
+
+msgid "Where the nose points: from a compass when one is connected, otherwise the track corrected for the wind (HDG*), or the track itself while the wind is not known (TRK*)."
+msgstr "Wohin die Nase zeigt: vom Kompass, wenn einer angeschlossen ist, sonst der um den Wind korrigierte Track (HDG*), oder der Track selbst, solange der Wind nicht bekannt ist (TRK*)."
+
+msgid "The direction of motion over the ground from the GPS, which differs from the heading by the drift angle."
+msgstr "Die Bewegungsrichtung über Grund vom GPS; sie weicht um den Vorhaltewinkel vom Steuerkurs ab."
+
+msgid "Height above ground"
+msgstr "Höhe über Grund"
+
+msgid "The height above the terrain below; needs a terrain file."
+msgstr "Die Höhe über dem Gelände darunter; braucht eine Geländedatei."
+
+msgid "The pressure altitude from a connected instrument, corrected with the QNH."
+msgstr "Die Druckhöhe eines angeschlossenen Geräts, mit dem QNH korrigiert."
+
+msgid "GPS altitude"
+msgstr "GPS-Höhe"
+
+msgid "The altitude from the GPS."
+msgstr "Die Höhe vom GPS."
+
+msgid "Course"
+msgstr "Kurs"
+
+msgid "What the tape on the left of the full-screen horizon shows."
+msgstr "Was das Band links im Vollbild-Horizont zeigt."
+
+msgid "What the tape along the top of the full-screen horizon shows."
+msgstr "Was das Band oben im Vollbild-Horizont zeigt."
+
+msgid "What the tape on the right of the full-screen horizon shows."
+msgstr "Was das Band rechts im Vollbild-Horizont zeigt."
+
+#, no-c-format
+msgid "Where the nose of the glider points.  The title is HDG when the heading comes from a compass of a connected device.  Without a compass it is estimated from the GPS track: HDG* is the track corrected for the wind, TRK* the track itself while the wind is not known yet, for example before the first climb.  The track differs from the heading by the drift angle."
+msgstr "Wohin die Nase des Segelflugzeugs zeigt.  Der Titel ist HDG, wenn der Steuerkurs vom Kompass eines angeschlossenen Geräts kommt.  Ohne Kompass wird er aus dem GPS-Track geschätzt: HDG* ist der um den Wind korrigierte Track, TRK* der Track selbst, solange der Wind noch nicht bekannt ist, zum Beispiel vor dem ersten Steigen.  Der Track weicht um den Vorhaltewinkel vom Steuerkurs ab."
+
+msgid "Switch to"
+msgstr "Umschalten auf"
