@@ -13,6 +13,9 @@ itself, it stops being an OpenSoar item - it is removed from
 XCSoar base.  Entries marked `[upstream PR]` are already submitted to
 XCSoar and expected to disappear from this list.
 
+Only releases are listed.  A test version (vX.Y.Z.tN) shows the
+release it is heading for, in whatever state the list has reached.
+
 The pre-7.45 history (OpenSoar 7.43/7.44 with its merge-based
 bookkeeping) lives in the old repository and is not repeated here -
 7.45.25 is the first release built with the rebase workflow.
@@ -21,9 +24,11 @@ bookkeeping) lives in the old repository and is not repeated here -
 
 ## OpenSoar 7.45.25 - not released yet
 
-Base: XCSoar master, state of 2026-08-27 (past the 7.45 feature set:
+Base: XCSoar master, state of 2026-08-28 (past the 7.45 feature set:
 OpenGL rendering on all targets, upstream SkySight, reworked
-data-file layout, PEV, dark mode, ...).
+data-file layout, PEV, dark mode, ...).  The base already contains
+the OpenSoar fixes merged upstream in August 2026 (startup exit
+code, migration-before-profile-load, CUPX binary mode).
 
 ### Test versions
 
@@ -40,6 +45,46 @@ v7.45.25.t1 (first test version of the rebased OpenSoar)
 
 * complete rebuild on current XCSoar master; all OpenSoar features
   below are re-applied as a clean patch stack on top
+* complete rebuild on current XCSoar master; all OpenSoar features
+  below are re-applied as a clean patch stack on top
+* startup: the profile dialog is the start screen - it always
+  appears, with a countdown (4 s, configurable as "Startup timeout"
+  in System > Site Files > System; any input stops it, zero waits);
+  `-profile=X` preselects X instead of skipping the dialog; the
+  fly/simulator prompt appears only on request (`-ask`; `-simulator`
+  still works)
+* leaving the program: one power dialog offering Quit / Restart /
+  Reboot / Shutdown, each only where the target can actually do it -
+  Restart also on Android, where the app launches a fresh instance
+  of itself; quitting gives immediate feedback instead of a frozen
+  screen, and the Windows system-menu close uses the same dialog.
+  Wherever XCSoar asks the user to quit and restart by hand (profile
+  switch, changed system settings), OpenSoar offers the internal
+  restart directly
+* device settings out of the profile:
+  - system settings of the device (XCSoar behaviour on/off, devices
+    in the profile on/off) live in a file outside the data folder,
+    so they survive profile changes and do not travel when the data
+    folder is copied to another device; settings page under
+    System > System
+  - the NMEA devices and their ports live in `device_ports.xcd`,
+    which is now a JSON file with only the non-default fields; an old
+    key=value `device_ports.xcd` is converted automatically, and a
+    per-device switch brings back the XCSoar way (ports in the
+    profile) for machines that fly with several instrument sets
+* file manager: downloads are checked - a repository entry whose
+  name has no extension matching its type is refused with a message
+  before the download (the file would never appear in any list), and
+  after the download the content is compared with the declared type,
+  so a "404" web page, an empty file or a wrong file type produces a
+  clear error message instead of silent nothing
+* frequency card: the OpenSoar frequency list is back as a second way
+  next to the checklist links - one small file per competition
+  (System > Site Files > Radio frequencies, `*.xcf`), one tap to the
+  standby or active frequency.  The plain text list ("Stuttgart
+  Info : 128.950") is read unchanged; alternatively the file can be
+  JSON with comments shown as a second line.  Reachable via the new
+  Info page 4/4, the RemoteStick menu and the `FrequencyCard` event
 * devices
   - SteFly device family: RemoteStick (auto-detected on its own
     device slot, never occupying a user-configurable port) and
@@ -54,6 +99,9 @@ v7.45.25.t1 (first test version of the rebased OpenSoar)
     red application icons; releases are green
   - the "what's new" quick guide only appears when the XCSoar base
     version (major.minor) changes - not for every OpenSoar update
+  - the About page names OpenSoar and its web site, shows the sponsor
+    logo next to the OpenSoar logo, and carries these OpenSoar news
+    as a page of its own; logos scale with the display density
 * fixes (also submitted to XCSoar)
   - status messages: the same message arriving many times in a row
     (a condition monitor firing behind a modal dialog, say) is shown
