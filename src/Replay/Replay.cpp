@@ -5,6 +5,7 @@
 #include "IGC/IGCParser.hpp"
 #include "IgcReplay.hpp"
 #include "NmeaReplay.hpp"
+#include "SensorLogReplay.hpp"
 #include "DemoReplayGlue.hpp"
 #include "io/FileLineReader.hpp"
 #include "Blackboard/DeviceBlackboard.hpp"
@@ -275,6 +276,9 @@ Replay::Start(Path _path, const DeviceConfig &device, bool keep_scan)
 
     cli = new CatmullRomInterpolator(FloatDuration{0.98});
     cli->Reset();
+  } else if (FilenameMatchesFileType(path.GetBase().c_str(),
+                                     FileType::SENSORLOG)) {
+    replay = new SensorLogReplay(path);
   } else {
     replay = new NmeaReplay(std::make_unique<FileLineReaderA>(path),
                             device);
@@ -306,8 +310,9 @@ Replay::PrepareRecordingScan(JobRunner &runner, bool &cancelled) noexcept
 
     if (path == nullptr || path.empty() ||
         !FilenameMatchesFileType(path.GetBase().c_str(), FileType::IGC)) {
-      /* NMEA has no B records. Keep the first played fix as the
-         origin, and do not retry the scan on the next seek. */
+      /* NMEA and the sensor logs have no B records. Keep the first
+         played fix as the origin, and do not retry the scan on the
+         next seek. */
       recording_scan.start_time = played_origin;
       recording_scan_valid = true;
       return 0;

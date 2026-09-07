@@ -93,7 +93,7 @@ ReplayControlWidget::Prepare([[maybe_unused]] ContainerWindow &parent,
   WndProperty &file = *AddFile(_("Flight"),
           _("Name of file to replay. May be an IGC file (.igc) or a raw NMEA log file (.nmea). Leave blank to run the demo."),
           {},
-          {FileType::NMEA, FileType::IGC},
+          {FileType::NMEA, FileType::IGC, FileType::SENSORLOG},
           true);
   file.SetEditCallback(EditReplayFile);
   LoadValue(FILE, replay.GetFilename());
