@@ -148,8 +148,8 @@ ScanLogs(bool igc_only)
 {
   auto df = std::make_unique<MultiFileDataField>();
 
-  /* the IGC files are in "igc", the NMEA logs and the IGC files of
-     older versions in "logs"; the WeGlide
+  /* the IGC files are in "igc", the NMEA logs, the flight sensor logs
+     (*.lrsx) and the IGC files of older versions in "logs"; the WeGlide
      upload shows only IGC files and searches "igc" alone */
   const auto scan = [&df, igc_only](FileType folder){
     auto path = MakeLocalPath(GetFileTypeDefaultDir(folder).c_str());
@@ -159,7 +159,9 @@ ScanLogs(bool igc_only)
     if (igc_only)
       df->Scan(path, {FileType::IGC}, true);
     else
-      df->Scan(path, {FileType::IGC, FileType::NMEA}, true);
+      /* the flight sensor logs play in the replay like the others */
+      df->Scan(path, {FileType::IGC, FileType::NMEA, FileType::SENSORLOG},
+               true);
   };
 
   scan(FileType::IGC);
