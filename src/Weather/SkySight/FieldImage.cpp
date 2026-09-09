@@ -242,8 +242,18 @@ WriteFieldImage(Path path, const GeoScalarField &source)
   TIFFSetField(tf, TIFFTAG_SAMPLESPERPIXEL, uint16_t(1));
   TIFFSetField(tf, TIFFTAG_BITSPERSAMPLE, uint16_t(8));
   TIFFSetField(tf, TIFFTAG_ORIENTATION, ORIENTATION_TOPLEFT);
-  TIFFSetField(tf, TIFFTAG_COMPRESSION, COMPRESSION_ADOBE_DEFLATE);
-  TIFFSetField(tf, TIFFTAG_PREDICTOR, PREDICTOR_HORIZONTAL);
+  /* DEFLATE is zlib inside libtiff: a library built without it would
+     write a file that nothing - not even this build - can read back,
+     so fall back to no compression and say so */
+  const bool deflate = TIFFIsCODECConfigured(COMPRESSION_ADOBE_DEFLATE);
+  if (!deflate)
+    LogString("SkySight: libtiff without DEFLATE, "
+              "writing the overlay uncompressed");
+
+  TIFFSetField(tf, TIFFTAG_COMPRESSION,
+               deflate ? COMPRESSION_ADOBE_DEFLATE : COMPRESSION_NONE);
+  if (deflate)
+    TIFFSetField(tf, TIFFTAG_PREDICTOR, PREDICTOR_HORIZONTAL);
   TIFFSetField(tf, TIFFTAG_PLANARCONFIG, PLANARCONFIG_CONTIG);
   TIFFSetField(tf, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_MINISBLACK);
   TIFFSetField(tf, TIFFTAG_IMAGEDESCRIPTION, FIELD_IMAGE_MAGIC.data());
