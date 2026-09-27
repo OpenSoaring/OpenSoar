@@ -1132,9 +1132,14 @@ SkySightClient::UpdateActiveLayer(unsigned index, Path path,
     try {
       auto bitmap = std::make_unique<MapOverlayBitmap>(path);
       bitmap->SetAlpha(active_layer->alpha);
+      if (active_layer->SupportsLiveTiles())
+        /* live tiles are slippy map tiles; their bounds come from the
+           z/x/y in the file name */
+        bitmap->SetWebMercatorTile();
       bitmap->SetLabel(label.c_str());
       overlay = std::move(bitmap);
     } catch (...) {
+      LogError(std::current_exception(), "SkySight: failed to load overlay");
       return false;
     }
   }
