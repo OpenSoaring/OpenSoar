@@ -724,8 +724,12 @@ GlueMapWindow::DrawMapScale(Canvas &canvas, const MapHudLayout &layout,
                             const MapWindowProjection &projection) const noexcept
 {
   const PixelRect &scale_pos = layout.scale;
+  /* contours belong to the terrain; a page with another base map
+     shows none */
   const unsigned contour_spacing_m =
-    ContourSpacingMeters(projection, GetMapSettings(), background);
+    GetBaseMap() == PageLayout::BaseMap::TERRAIN_TOPOGRAPHY
+    ? ContourSpacingMeters(projection, GetMapSettings(), background)
+    : 0;
 
   const Font &font = *look.overlay.overlay_font;
   const MapLabel auto_zoom{
@@ -781,6 +785,13 @@ GlueMapWindow::DrawMapScale(Canvas &canvas, const MapHudLayout &layout,
     zoom_text.Format("Z%d", int(std::lround(zoom)));
     AddLabel(titles, zoom_text.c_str());
   }
+
+#ifdef HAVE_BASE_MAP_TILES
+  /* the OpenStreetMap licence requires the attribution to be visible
+     wherever the tiles are */
+  if (GetBaseMap() == PageLayout::BaseMap::OSM)
+    AddLabel(titles, "\xc2\xa9 OpenStreetMap");
+#endif
 
   if (titles.empty() && DEBUG_ALL_MAP_OVERLAYS)
     AddLabel(titles, "Map title");

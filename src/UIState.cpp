@@ -16,6 +16,7 @@ UIState::Clear()
   map_overlay_label.clear();
   map_bottom_label.clear();
   page_overlay = PageLayout::Overlay::NONE;
+  page_base_map = PageLayout::BaseMap::TERRAIN_TOPOGRAPHY;
   pages.Clear();
   page_indicator_time = {};
   page_indicator_count = 0;
