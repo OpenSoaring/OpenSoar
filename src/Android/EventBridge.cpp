@@ -63,6 +63,16 @@ IndicatesCursorKeys(unsigned key_code)
 
 gcc_visibility_default
 void
+Java_org_xcsoar_EventBridge_onCursorKeysPresent([[maybe_unused]] JNIEnv *env,
+                                                [[maybe_unused]] jclass cls)
+{
+  /* reported at startup by EventBridge.detectCursorKeys(), before the
+     first dialog, so that one shows its focus as well */
+  has_cursor_keys.store(true, std::memory_order_relaxed);
+}
+
+gcc_visibility_default
+void
 Java_org_xcsoar_EventBridge_onKeyDown([[maybe_unused]] JNIEnv *env, [[maybe_unused]] jclass cls, jint key_code)
 {
   if (event_queue == nullptr)
