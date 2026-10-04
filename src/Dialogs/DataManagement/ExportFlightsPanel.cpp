@@ -14,6 +14,7 @@
 #include "UIGlobals.hpp"
 #include "Look/DialogLook.hpp"
 #include "LocalPath.hpp"
+#include "Repository/FileType.hpp"
 #include "Storage/StorageDevice.hpp"
 #include "system/FileUtil.hpp"
 #include "Language/Language.hpp"
@@ -146,15 +147,24 @@ static std::unique_ptr<MultiFileDataField>
 ScanLogs(bool igc_only)
 {
   auto df = std::make_unique<MultiFileDataField>();
-  auto logs_path =
-    MakeLocalPath(GetFileTypeDefaultDir(FileType::IGC).c_str());
-  if (logs_path == nullptr || !Directory::Exists(logs_path))
-    return df;
 
-  if (igc_only)
-    df->Scan(logs_path, {FileType::IGC}, true);
-  else
-    df->Scan(logs_path, {FileType::IGC, FileType::NMEA}, true);
+  /* the IGC files are in "igc", the NMEA logs and the IGC files of
+     older versions in "logs"; the WeGlide
+     upload shows only IGC files and searches "igc" alone */
+  const auto scan = [&df, igc_only](FileType folder){
+    auto path = MakeLocalPath(GetFileTypeDefaultDir(folder).c_str());
+    if (path == nullptr || !Directory::Exists(path))
+      return;
+
+    if (igc_only)
+      df->Scan(path, {FileType::IGC}, true);
+    else
+      df->Scan(path, {FileType::IGC, FileType::NMEA}, true);
+  };
+
+  scan(FileType::IGC);
+  if (!igc_only)
+    scan(FileType::NMEA);
   return df;
 }
 
