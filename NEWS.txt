@@ -27,6 +27,9 @@ Version 7.48 - not yet released
     old cloud endpoint stopped serving the bucket, so the new
     primary endpoint is used and the backup is tried when it fails
     #3593
+* Linux
+  - OpenVario: keep the display orientation set in XCSoar when the
+    device is switched off or restarted without quitting XCSoar first
 
 Version 7.47 - 2026-12-06
 * highlights
