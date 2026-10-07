@@ -399,6 +399,14 @@ TEST_WEGLIDE_TILES_SOURCES = \
 TEST_WEGLIDE_TILES_DEPENDS = JSON FMT UTIL
 $(eval $(call link-program,TestWeGlideTiles,TEST_WEGLIDE_TILES))
 
+TEST_NAMES += TestOpenVarioImageName
+
+TEST_OPENVARIO_IMAGE_NAME_SOURCES = \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestOpenVarioImageName.cpp
+TEST_OPENVARIO_IMAGE_NAME_DEPENDS = UTIL
+$(eval $(call link-program,TestOpenVarioImageName,TEST_OPENVARIO_IMAGE_NAME))
+
 TEST_NAMES += TestWeatherUIState
 
 TEST_WEATHER_UI_STATE_SOURCES = \
