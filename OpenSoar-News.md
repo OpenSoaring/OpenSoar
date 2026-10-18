@@ -55,13 +55,20 @@ v7.45.25.t1 (first test version of the rebased OpenSoar)
   - the "what's new" quick guide only appears when the XCSoar base
     version (major.minor) changes - not for every OpenSoar update
 * fixes (also submitted to XCSoar)
-  - CUPX waypoint archives: open in binary mode on Windows
-    [upstream PR]
-  - data-layout migration runs before the profile is loaded - no more
-    silent settings loss on the first start after an upgrade
-    [upstream PR]
-  - quitting during startup exits with code 0 instead of an error
-    code [upstream PR]
+  - status messages: the same message arriving many times in a row
+    (a condition monitor firing behind a modal dialog, say) is shown
+    once instead of filling the message window with a hundred
+    identical lines
+  - weather overlays stayed empty after a fresh CMake build: libtiff
+    was configured without zlib, so the DEFLATE compression of the
+    downloaded forecast images could neither be written nor read
+    ("requested compression method is not configured"); the SkySight
+    display now also says in the log why an overlay is missing
+  - block images in rich text (checklists, About page) keep their
+    physical size on high-density displays instead of shrinking to
+    thumbnails; two images on one line are laid out side by side
+* fixes: the Kobo menu starts OpenSoar from the KoboRoot.tgz (it
+  looked for a program called xcsoar)
 * infrastructure
   - Windows: native CMake/MSVC build (Visual Studio 2022/2026),
     OpenGL-only; third-party libraries build automatically
