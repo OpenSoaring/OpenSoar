@@ -11,7 +11,7 @@ er kein Add-on mehr und wird aus dieser Liste ENTFERNT.  Punkte mit
 `[upstream PR]` sind bereits bei XCSoar eingereicht und werden die
 Liste voraussichtlich verlassen.
 
-Diese Fassung der Liste gehört zu OpenSoar 7.46.26.1, das auf XCSoar
+Diese Fassung der Liste gehört zu OpenSoar 7.46.26.2, das auf XCSoar
 7.46.1 aufbaut.
 
 ## Zusätzliche Treiber
@@ -86,16 +86,22 @@ Diese Fassung der Liste gehört zu OpenSoar 7.46.26.1, das auf XCSoar
     Download-Verzeichnis oder von einem USB-Stick, mit Download,
     Löschen und einem Filter für die Hardware des Geräts
   - sensord und variod als Schalter, Sensor-Kalibrierung
-  - Sicherung und Wiederherstellung des Systems auf einen USB-Stick:
-    die zu kopierenden Ordner der Datenpartition werden mit ihrer
-    Größe ausgewählt, der freie Platz auf dem Stick wird angezeigt
-    und geprüft, der Fortschritt wird angezeigt; auch Sticks ohne
-    Partitionstabelle werden gefunden
 * Setup > Screen dreht das Display und setzt die Helligkeit schon
   beim Ändern der Zeile, kalibriert den Touchscreen und behält die
   Ausrichtung über einen Neustart; ein Schalter "Touchscreen" sagt
   dem Programm, ob ein Touch-Panel angeschlossen ist; der SSH-Server
   ist ein Schalter unter Setup > Netzwerk
+* die Konfigurationsgruppe OpenVario ist zurück, für alle, die die
+  Geräteeinstellungen dort suchen, mit den Seiten System (die Seite
+  oben, mit einer Schaltfläche für das Firmware-Upgrade), Netzwerk und
+  Dateiübertragung; jede Schaltfläche ruft dieselbe Funktion auf wie
+  ihr Gegenstück an anderer Stelle.  Unter Dateiübertragung liegen die
+  Sicherung und Wiederherstellung des Systems auf einen USB-Stick: die
+  zu kopierenden Ordner der Datenpartition werden mit ihrer Größe
+  ausgewählt, der freie Platz auf dem Stick wird angezeigt und
+  geprüft, der Fortschritt wird angezeigt; auch Sticks ohne
+  Partitionstabelle werden gefunden.  Dazu wiederholt die Seite
+  Flug-Export, Daten-Import und Sicherungs-Manager der Datenverwaltung
 * eine am Gerät angeschlossene Tastatur schreibt Kleinbuchstaben und
   alle Sonderzeichen im Layout aus XKB_DEFAULT_LAYOUT `[upstream PR]`
 * eigene Tasten-, Menü- und Gestenbelegung für das OpenVario, in
