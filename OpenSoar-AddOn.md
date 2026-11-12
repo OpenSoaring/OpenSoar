@@ -10,7 +10,7 @@ House rule: as soon as one of these items is merged into XCSoar, it
 is no longer an add-on and gets REMOVED from this list.  Items marked
 `[upstream PR]` are already submitted and expected to leave the list.
 
-This version of the list belongs to OpenSoar 7.46.26.1, which is built
+This version of the list belongs to OpenSoar 7.46.26.2, which is built
 on XCSoar 7.46.1.
 
 ## Additional drivers
@@ -80,16 +80,25 @@ on XCSoar 7.46.1.
   - the running image and the firmware upgrade from the download
     directory or a USB stick, with Download, Delete and a filter for
     the hardware of the device
-  - sensord and variod as switches, sensor calibration
-  - backup and restore of the system to a USB stick: the folders of
-    the data partition to copy are chosen with their sizes, the free
-    space on the stick is shown and checked, and the progress is
-    shown; sticks without a partition table are found as well
+  - sensord and variod as check boxes named after the daemons
+    ("Vario data and sound (variod)": variod also passes the sensor
+    data on to the program, so switching it off asks first), sensor
+    calibration
 * Setup > Screen turns the display and sets the brightness while the
   row changes, calibrates the touch screen and keeps the orientation
   over a reboot; a "Touch screen" switch tells the program whether a
   touch panel is connected; the SSH server is a switch on Setup >
   Network
+* the configuration group OpenVario is back for pilots who look
+  for the device settings there, with the pages System (the page
+  above, with a button for the firmware upgrade), Network and File
+  Transfers; every button calls the same function as its counterpart
+  elsewhere.  File Transfers holds the backup and restore of the
+  system to a USB stick: the folders of the data partition to copy
+  are chosen with their sizes, the free space on the stick is shown
+  and checked, and the progress is shown; sticks without a partition
+  table are found as well.  It also repeats the flight export, the
+  data import and the backup manager of Data Management
 * a keyboard attached to the device types lower case letters and all
   symbols in the layout of XKB_DEFAULT_LAYOUT `[upstream PR]`
 * own key, menu and gesture configuration for the OpenVario, in input
