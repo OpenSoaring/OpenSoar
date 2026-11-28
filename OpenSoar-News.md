@@ -228,6 +228,8 @@ already contains the OpenSoar fixes merged upstream in August 2026
     RotaryPanel, incl. Manage dialog (Send/Receive/Restart)
   - Anemoi (RS-Flight) realtime wind driver
   - Becker AR62xx radio driver
+  - the Becker AR62xx driver sends each frequency command complete;
+    a zero byte in a channel number or the checksum cut it short
   - FreeVario driver
   - the RemoteStick is also found at startup on Android and on Linux
     without libudev (OpenVario)

@@ -144,7 +144,8 @@ ifeq ($(TARGET_IS_ANDROID),n)
 # These programs are broken on Android because they require Java code
 TEST_NAMES += \
 	TestProfile \
-	TestDriver
+	TestDriver \
+	TestAR62xx
 endif
 
 ifeq ($(HAVE_WIN32),n)
@@ -1179,6 +1180,16 @@ TEST_DRIVER_SOURCES = \
 	$(TEST_SRC_DIR)/TestDriver.cpp
 TEST_DRIVER_DEPENDS = DRIVER OPERATION LIBNMEA GEO MATH IO OS THREAD UTIL TIME GLIDE COMPUTER TASK LOGGER
 $(eval $(call link-program,TestDriver,TEST_DRIVER))
+
+TEST_AR62XX_SOURCES = \
+	$(SRC)/Device/Driver.cpp \
+	$(SRC)/Device/Driver/AR62xx.cpp \
+	$(SRC)/Device/Port/NullPort.cpp \
+	$(SRC)/Device/Port/Port.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestAR62xx.cpp
+TEST_AR62XX_DEPENDS = OPERATION THREAD UTIL TIME
+$(eval $(call link-program,TestAR62xx,TEST_AR62XX))
 
 TEST_WAY_POINT_FILE_SOURCES = \
 	$(SRC)/Waypoint/CupWriter.cpp \

@@ -28,6 +28,7 @@
 #include "LogFile.hpp"
 
 #include <cstdint>
+#include <span>
 
 #include <stdio.h>
 
@@ -245,7 +246,7 @@ AR62xxDevice::DataReceived(std::span<const std::byte> s,
  */
 bool
 AR62xxDevice::Send(const uint8_t *msg,
-                   [[maybe_unused]] unsigned msg_size,
+                   unsigned msg_size,
                    OperationEnvironment &env)
 {
   //! Number of tries to send a message i.e. 3 retries, taken from KRT2-driver
@@ -261,8 +262,7 @@ AR62xxDevice::Send(const uint8_t *msg,
     b_sending = true;
 
     /* Send the message */
-    port.FullWrite(reinterpret_cast<const char*> (msg), env, CMD_TIMEOUT);
-    // TODO(August2111): const char* or better with std::span...
+    port.FullWrite(std::as_bytes(std::span{msg, msg_size}), env, CMD_TIMEOUT);
     response = ACK;
 
     /* Wait for the response */
