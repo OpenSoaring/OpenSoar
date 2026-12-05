@@ -2,6 +2,9 @@
 // Copyright The XCSoar Project
 
 #include "OpenVarioConfigPanel.hpp"
+#include "Dialogs/DataManagement/BackupRestorePanel.hpp"
+#include "Dialogs/DataManagement/ExportFlightsPanel.hpp"
+#include "Dialogs/DataManagement/ImportDataPanel.hpp"
 #include "Form/DataField/Boolean.hpp"
 #include "Form/DataField/Listener.hpp"
 #include "Form/Edit.hpp"
@@ -252,25 +255,21 @@ public:
  * script draws on the console and rewrites the root file system.  So
  * ovmenu-ng.sh starts fw-upgrade.sh with the one image it finds in
  * data/images once the program has ended.
- *
- * Signature of WndProperty::EditCallback.
  */
-static bool
-EditFirmware([[maybe_unused]] const char *caption,
-             [[maybe_unused]] DataField &df,
-             [[maybe_unused]] const char *help_text) noexcept
+void
+OpenVarioUpgradeFirmware() noexcept
 {
   if (!HasOpenVarioImage()) {
     ShowNotAvailable(_("Upgrade firmware"));
-    return false;
+    return;
   }
 
   if (!CheckNotFlying(_("Upgrade firmware")))
-    return false;
+    return;
 
   const auto image = PickFirmwareImage(_("Upgrade firmware"), nullptr);
   if (image == nullptr)
-    return false;
+    return;
 
   StaticString<0x200> text;
   text.Format(_("Upgrade the firmware to\n%s?\n\n%s quits and the upgrade "
@@ -278,19 +277,19 @@ EditFirmware([[maybe_unused]] const char *caption,
               image.GetBase().c_str(), main_app_values[RunningApp()]);
   if (ShowMessageBox(text, _("Upgrade firmware"),
                      MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
-    return false;
+    return;
 
   StageFirmwareJob job{image};
   JobDialog(UIGlobals::GetMainWindow(), UIGlobals::GetDialogLook(),
             _("Upgrade firmware"), job, true);
   if (job.error) {
     ShowError(job.error, _("Upgrade firmware"));
-    return false;
+    return;
   }
 
   if (job.entry == nullptr)
     /* cancelled while copying */
-    return false;
+    return;
 
   /* nothing saves the profile once the upgrade has begun */
   Profile::Save();
@@ -303,6 +302,19 @@ EditFirmware([[maybe_unused]] const char *caption,
      makes every modal loop return, the configuration dialog
      included, and the regular shutdown then runs with the exit value */
   UIGlobals::GetMainWindow().PostQuit();
+}
+
+/**
+ * The firmware row starts the upgrade when it is clicked.
+ *
+ * Signature of WndProperty::EditCallback.
+ */
+static bool
+EditFirmware([[maybe_unused]] const char *caption,
+             [[maybe_unused]] DataField &df,
+             [[maybe_unused]] const char *help_text) noexcept
+{
+  OpenVarioUpgradeFirmware();
   return false;
 }
 
@@ -632,12 +644,18 @@ RestoreSystem() noexcept
 
 #else
 
+void
+OpenVarioUpgradeFirmware() noexcept
+{
+  ShowNotAvailable(_("Upgrade firmware"));
+}
+
 static bool
 EditFirmware([[maybe_unused]] const char *caption,
              [[maybe_unused]] DataField &df,
              [[maybe_unused]] const char *help_text) noexcept
 {
-  ShowNotAvailable(_("Upgrade firmware"));
+  OpenVarioUpgradeFirmware();
   return false;
 }
 
@@ -791,6 +809,11 @@ OpenVarioConfigPanel::Prepare(ContainerWindow &parent,
           image.empty() ? _("Unknown") : image.c_str())
     ->SetEditCallback(EditFirmware);
 
+  /* the same upgrade as a click on the image name, as a button of its
+     own, because that is where pilots of the earlier OpenVario menu
+     look for it */
+  AddButton(_("Upgrade firmware"), OpenVarioUpgradeFirmware);
+
   /* switching a service on starts it (again) and keeps it on after
      the next boot; switching it off stops it for good */
 #ifdef HAVE_OPENVARIO_SYSTEM
@@ -810,8 +833,6 @@ OpenVarioConfigPanel::Prepare(ContainerWindow &parent,
       ShowNotAvailable(_("Calibrate sensors"));
   });
 
-  AddButton(_("Back up the system to USB"), BackupSystem);
-  AddButton(_("Restore the system from USB"), RestoreSystem);
 }
 
 void
@@ -878,4 +899,33 @@ std::unique_ptr<Widget>
 CreateOpenVarioConfigPanel() noexcept
 {
   return std::make_unique<OpenVarioConfigPanel>();
+}
+
+/**
+ * OpenVario > File Transfers: everything that copies files to and
+ * from the device in one place, the system backup to the USB stick and
+ * back as well as the transfers of the Data Management dialog.  The
+ * system backup lives here alone, the transfers call the same functions
+ * as the buttons of Data Management.
+ */
+class OpenVarioFileTransferPanel final : public RowFormWidget {
+public:
+  OpenVarioFileTransferPanel() noexcept
+    :RowFormWidget(UIGlobals::GetDialogLook()) {}
+
+  void Prepare(ContainerWindow &parent, const PixelRect &rc) noexcept override {
+    RowFormWidget::Prepare(parent, rc);
+
+    AddButton(_("Back up the system to USB"), BackupSystem);
+    AddButton(_("Restore the system from USB"), RestoreSystem);
+    AddButton(C_("Button", "Export flights"), [](){ ShowExportFlightsDialog(); });
+    AddButton(C_("Button", "Import data"), [](){ ShowImportDataDialog(); });
+    AddButton(C_("Button", "Backup manager"), [](){ ShowBackupManagerDialog(); });
+  }
+};
+
+std::unique_ptr<Widget>
+CreateOpenVarioFileTransferPanel() noexcept
+{
+  return std::make_unique<OpenVarioFileTransferPanel>();
 }
