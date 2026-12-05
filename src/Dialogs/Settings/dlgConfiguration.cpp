@@ -232,6 +232,22 @@ static constexpr TabMenuPage setup_pages[] = {
   { nullptr, nullptr }
 };
 
+#ifdef IS_OPENVARIO
+/**
+ * The group "OpenVario", where pilots of the earlier OpenVario menu
+ * look for the functions of the device.  System is the page of the
+ * System group itself and Network that of Setup; File Transfers holds
+ * the system backup and repeats the transfers of Data Management.  The
+ * screen settings are not repeated, Setup > Screen covers them.
+ */
+static constexpr TabMenuPage openvario_pages[] = {
+  { NC_("Setting", "System"), CreateOpenVarioConfigPanel },
+  { N_("Network"), CreateNetworkConfigPanel },
+  { N_("File Transfers"), CreateOpenVarioFileTransferPanel },
+  { nullptr, nullptr }
+};
+#endif
+
 static constexpr TabMenuGroup main_menu_captions[] = {
   { NC_("Menu", "System"), system_pages },
   { N_("Map Display"), map_pages },
@@ -242,6 +258,9 @@ static constexpr TabMenuGroup main_menu_captions[] = {
   { N_("Weather"), weather_pages },
   { NC_("Menu", "Services"), online_pages },
   { NC_("Menu", "Setup"), setup_pages },
+#ifdef IS_OPENVARIO
+  { "OpenVario", openvario_pages },
+#endif
 };
 
 static unsigned
