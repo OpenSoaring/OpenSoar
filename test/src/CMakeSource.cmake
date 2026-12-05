@@ -232,6 +232,7 @@ set(TEST_LIST
   ${SRC_DIR}/RunDownloadToFile.cpp
   ${SRC_DIR}/DownloadFile.cpp
   ${SRC_DIR}/TestDriver.cpp
+  ${SRC_DIR}/TestAR62xx.cpp
   ${SRC_DIR}/test_fixed.cpp
   # needs ParseArgs with getopt.h: ${SRC_DIR}/TestWaypoints.cpp
   # needs ParseArgs with getopt.h: ${SRC_DIR}/test_pressure.cpp

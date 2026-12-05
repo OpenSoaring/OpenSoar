@@ -141,6 +141,9 @@ Version 7.47 - not yet released
   - show the WeGlide task manager page only while WeGlide is enabled,
     and use one Upload Flight action for WeGlide and SoaringScoring
 * devices
+  - Becker AR62xx: a frequency command is sent complete; a zero byte
+    in a channel number or in the checksum cut it short, and the radio
+    ignored it while the program reported success
   - a serial port that is plugged in is opened at once and one that
     is pulled out is closed at once, instead of at the next periodic
     attempt up to a minute later (Linux, OpenVario, Kobo, Windows,
