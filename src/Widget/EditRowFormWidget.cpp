@@ -3,6 +3,7 @@
 
 #include "RowFormWidget.hpp"
 #include "Form/Edit.hpp"
+#include "Form/CheckBox.hpp"
 #include "Screen/Layout.hpp"
 #include "Form/DataField/Boolean.hpp"
 #include "Form/DataField/Integer.hpp"
@@ -258,6 +259,11 @@ RowFormWidget::LoadValue(unsigned i, int value) noexcept
 void
 RowFormWidget::LoadValue(unsigned i, bool value) noexcept
 {
+  if (rows[i].type == Row::Type::CHECK_BOX) {
+    static_cast<CheckBoxControl &>(rows[i].GetWindow()).SetState(value);
+    return;
+  }
+
   WndProperty &control = GetControl(i);
   DataFieldBoolean &df = *(DataFieldBoolean *)control.GetDataField();
   assert(df.GetType() == DataField::Type::BOOLEAN);
@@ -338,6 +344,9 @@ RowFormWidget::LoadValueDuration(unsigned i, std::chrono::seconds value) noexcep
 bool
 RowFormWidget::GetValueBoolean(unsigned i) const noexcept
 {
+  if (rows[i].type == Row::Type::CHECK_BOX)
+    return static_cast<const CheckBoxControl &>(rows[i].GetWindow()).GetState();
+
   const DataFieldBoolean &df =
     (const DataFieldBoolean &)GetDataField(i);
   assert(df.GetType() == DataField::Type::BOOLEAN);
