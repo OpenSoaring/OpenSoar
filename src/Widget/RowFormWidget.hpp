@@ -30,6 +30,7 @@ class FileDataField;
 class RoughTimeDelta;
 class Path;
 class Button;
+class CheckBoxControl;
 
 /**
  * A #Widget that contains #WndProperty controls, one in a row.
@@ -69,6 +70,11 @@ class RowFormWidget : public WindowWidget {
        * A #Button.
        */
       BUTTON,
+
+      /**
+       * A #CheckBoxControl holding a boolean value.
+       */
+      CHECK_BOX,
 
       /**
        * A generic #Window that fills the remaining vertical space at
@@ -353,6 +359,20 @@ public:
   WndProperty *AddBoolean(const char *label, const char *help,
                           bool value=false,
                           DataFieldListener *listener=nullptr) noexcept;
+
+  /**
+   * Add a boolean as a check box: the label fills the row and the box
+   * sits at its right edge.  Unlike AddBoolean(), the label is not cut
+   * to the caption column the edit rows share, so it may be longer,
+   * and a tap changes the value at once instead of opening a list with
+   * "On" and "Off".  LoadValue(), GetValueBoolean() and SaveValue()
+   * work with both kinds of rows.
+   *
+   * @param callback called with the new value after each change by
+   * the user, not by LoadValue()
+   */
+  CheckBoxControl *AddCheckBox(const char *label, bool value=false,
+                               std::function<void(bool)> callback={}) noexcept;
 
   WndProperty *AddInteger(const char *label, const char *help,
                           const char *display_format,

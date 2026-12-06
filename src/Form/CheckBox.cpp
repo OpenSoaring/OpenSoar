@@ -244,7 +244,9 @@ CheckBoxControl::OnPaint(Canvas &canvas) noexcept
   const unsigned size = limit > 2 * padding ? limit - 2 * padding : 0;
 
   PixelRect box_rc;
-  box_rc.left = (int)padding;
+  box_rc.left = box_at_end
+    ? (int)width - (int)padding - (int)size
+    : (int)padding;
   box_rc.top = (int)padding;
   box_rc.right = box_rc.left + (int)size;
   box_rc.bottom = box_rc.top + (int)size;
@@ -254,7 +256,17 @@ CheckBoxControl::OnPaint(Canvas &canvas) noexcept
   canvas.SetTextColor(state_look.text_color);
   canvas.SetBackgroundTransparent();
 
-  const PixelPoint caption_position((int)height + 2 * (int)padding,
-                                    ((int)height - (int)cb_look.font->GetHeight()) / 2);
-  canvas.DrawText(caption_position, caption.c_str());
+  const int caption_y = ((int)height - (int)cb_look.font->GetHeight()) / 2;
+  if (box_at_end) {
+    /* the caption must not run into the box when the control is
+       narrow */
+    const int caption_right = box_rc.left - (int)padding;
+    if (caption_right > (int)padding)
+      canvas.DrawClippedText({(int)padding, caption_y},
+                             caption_right - (int)padding, caption);
+  } else {
+    const PixelPoint caption_position((int)height + 2 * (int)padding,
+                                      caption_y);
+    canvas.DrawText(caption_position, caption.c_str());
+  }
 }
