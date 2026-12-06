@@ -29,6 +29,12 @@ void DrawCheckBox(Canvas &canvas, const DialogLook &look,
 class CheckBoxControl : public PaintWindow {
   bool checked, dragging, pressed;
 
+  /**
+   * Draw the box at the right edge and the caption left aligned in
+   * front of it, instead of the box first?  See SetBoxAtEnd().
+   */
+  bool box_at_end = false;
+
   const DialogLook *look;
   std::string caption;
 
@@ -63,6 +69,18 @@ public:
     assert(!_callback);
 
     callback = std::move(_callback);
+  }
+
+  /**
+   * Draw the box at the right edge of the control and the caption in
+   * front of it.  A row of a settings form uses this: the caption
+   * starts where the captions of the other rows start and may take
+   * the whole width up to the box, and the boxes of several rows line
+   * up at the edge, where a finger finds them.
+   */
+  void SetBoxAtEnd(bool value=true) noexcept {
+    box_at_end = value;
+    Invalidate();
   }
 
   bool GetState() const {
