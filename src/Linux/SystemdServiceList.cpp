@@ -58,10 +58,16 @@ BuildSystemdServiceList() noexcept
                       {"ssh.socket", "sshd.socket", "dropbear.socket",
                        "ssh.service", "sshd.service", "dropbear.service"});
     AddFirstInstalled(services, connection, "sensord", _("Sensors"),
-                      _("OpenVario sensor daemon"),
+                      _("OpenVario sensor daemon: reads the pressure "
+                        "sensors"),
                       {"sensord.socket", "sensord.service"});
-    AddFirstInstalled(services, connection, "variod", _("Audio vario"),
-                      _("OpenVario audio vario daemon"),
+    /* variod is more than the vario sound: it reads sensord's local
+       socket and is the one that passes the sensor data on to the
+       program (TCP port 4352) */
+    AddFirstInstalled(services, connection, "variod",
+                      _("Vario data and sound"),
+                      _("OpenVario vario daemon: passes the sensor data "
+                        "on to the program and plays the vario sound"),
                       {"variod.socket", "variod.service"});
   } catch (...) {
     /* The settings page remains empty when systemd is unavailable. */

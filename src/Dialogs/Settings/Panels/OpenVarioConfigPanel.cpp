@@ -6,7 +6,6 @@
 #include "Dialogs/DataManagement/ExportFlightsPanel.hpp"
 #include "Dialogs/DataManagement/ImportDataPanel.hpp"
 #include "Form/DataField/Boolean.hpp"
-#include "Form/DataField/Listener.hpp"
 #include "Form/Edit.hpp"
 #include "io/FileLineReader.hpp"
 #include "util/StringCompare.hxx"
@@ -96,7 +95,7 @@ static constexpr const char *main_app_packages[][2] = {
 static constexpr const char *transfer_system = "/usr/bin/transfer-system.sh";
 
 class OpenVarioConfigPanel final
-  : public RowFormWidget, DataFieldListener {
+  : public RowFormWidget {
   /* the rows Prepare() has added, or -1 */
   int main_app_row = -1;
   int sensord_row = -1;
@@ -117,17 +116,14 @@ public:
   bool Save(bool &changed) noexcept override;
 
 private:
-#ifdef HAVE_OPENVARIO_SYSTEM
-  void AddService(int &row, std::optional<SystemdService> &service,
-                  const char *id, const char *display_name,
-                  const char *description) noexcept;
-#else
-  void AddService(int &row, const char *display_name,
-                  const char *description) noexcept;
-#endif
+  void AddService(int &row, const char *id,
+                  const char *display_name) noexcept;
 
-  /* virtual methods from class DataFieldListener */
-  void OnModified(DataField &df) noexcept override;
+  /**
+   * The user has ticked or cleared the check box of a service.
+   */
+  void OnServiceSwitched(int row, const char *id, const char *display_name,
+                         bool on) noexcept;
 };
 
 /**
@@ -744,37 +740,46 @@ MainAppLabel(unsigned i) noexcept
   return label;
 }
 
+/**
+ * The label of a service row: its name followed by the name of the
+ * daemon, "Sensors (sensord)", so that the switch can be told by the
+ * name pilots know from the shell and from the earlier OpenVario menu.
+ */
+static std::string
+ServiceLabel(const char *display_name, const char *id) noexcept
+{
+  std::string label = display_name;
+  label += " (";
+  label += id;
+  label += ')';
+  return label;
+}
+
+void
+OpenVarioConfigPanel::AddService(int &row, const char *id,
+                                 const char *display_name) noexcept
+{
+  bool active = false;
 #ifdef HAVE_OPENVARIO_SYSTEM
-
-void
-OpenVarioConfigPanel::AddService(int &row,
-                                 std::optional<SystemdService> &service,
-                                 const char *id, const char *display_name,
-                                 const char *description) noexcept
-{
+  auto &service = StringIsEqual(id, "sensord") ? sensord : variod;
   service = FindSystemdService(id);
-
-  row = GetRowCount();
-  if (service)
-    AddBoolean(service->display_name, service->description,
-               IsSystemdServiceActive(*service), this);
-  else
-    /* not installed: the switch is still there, so the page looks the
-       same everywhere, and says so when it is used */
-    AddBoolean(display_name, description, false, this);
-}
-
-#else
-
-void
-OpenVarioConfigPanel::AddService(int &row, const char *display_name,
-                                 const char *description) noexcept
-{
-  row = GetRowCount();
-  AddBoolean(display_name, description, false, this);
-}
-
+  if (service) {
+    display_name = service->display_name;
+    active = IsSystemdServiceActive(*service);
+  }
 #endif
+
+  /* a check box at the end of the row, so that the label can carry
+     the daemon's name; without the service installed the box is still
+     there, so the page looks the same everywhere, and says so when it
+     is used */
+  row = GetRowCount();
+  const int this_row = row;
+  AddCheckBox(ServiceLabel(display_name, id).c_str(), active,
+              [this, this_row, id, display_name](bool on){
+                OnServiceSwitched(this_row, id, display_name, on);
+              });
+}
 
 void
 OpenVarioConfigPanel::Prepare(ContainerWindow &parent,
@@ -816,15 +821,8 @@ OpenVarioConfigPanel::Prepare(ContainerWindow &parent,
 
   /* switching a service on starts it (again) and keeps it on after
      the next boot; switching it off stops it for good */
-#ifdef HAVE_OPENVARIO_SYSTEM
-  AddService(sensord_row, sensord, "sensord",
-             _("Sensors"), _("OpenVario sensor daemon"));
-  AddService(variod_row, variod, "variod",
-             _("Audio vario"), _("OpenVario audio vario daemon"));
-#else
-  AddService(sensord_row, _("Sensors"), _("OpenVario sensor daemon"));
-  AddService(variod_row, _("Audio vario"), _("OpenVario audio vario daemon"));
-#endif
+  AddService(sensord_row, "sensord", _("Sensors"));
+  AddService(variod_row, "variod", _("Vario data and sound"));
 
   AddButton(_("Calibrate sensors"), []{
     if (HasOpenVarioImage())
@@ -836,22 +834,28 @@ OpenVarioConfigPanel::Prepare(ContainerWindow &parent,
 }
 
 void
-OpenVarioConfigPanel::OnModified(DataField &df) noexcept
+OpenVarioConfigPanel::OnServiceSwitched(int row, const char *id,
+                                        const char *display_name,
+                                        bool on) noexcept
 {
-  const auto on = ((const DataFieldBoolean &)df).GetValue();
+  /* variod is the one that passes the sensor data on to the program;
+     a pilot who switches it off for the sound alone would lose the
+     vario, the altitude from the pressure sensor and the airspeed */
+  if (!on && StringIsEqual(id, "variod") &&
+      ShowMessageBox(_("Without variod the program receives no data from "
+                       "the sensors of the OpenVario (vario, pressure "
+                       "altitude, airspeed).  Switch it off anyway?"),
+                     display_name, MB_YESNO | MB_ICONQUESTION) != IDYES) {
+    LoadValue(row, true);
+    return;
+  }
 
 #ifdef HAVE_OPENVARIO_SYSTEM
-  for (auto [row, service] : {std::pair{sensord_row, &sensord},
-                              std::pair{variod_row, &variod}}) {
-    if (row < 0 || !IsDataField(row, df))
-      continue;
-
-    if (!*service)
-      break;
-
-    /* the field shows what actually runs afterwards, also if the
-       switch failed */
-    if (const bool running = SwitchSystemdService(**service, on);
+  auto &service = StringIsEqual(id, "sensord") ? sensord : variod;
+  if (service) {
+    /* the box shows what actually runs afterwards, also if the switch
+       failed */
+    if (const bool running = SwitchSystemdService(*service, on);
         running != on)
       LoadValue(row, running);
     return;
@@ -859,15 +863,9 @@ OpenVarioConfigPanel::OnModified(DataField &df) noexcept
 #endif
 
   /* a service that is not installed here stays off */
-  for (int row : {sensord_row, variod_row}) {
-    if (row < 0 || !IsDataField(row, df))
-      continue;
-
-    if (on) {
-      ShowNotAvailable(GetControl(row).GetCaption());
-      LoadValue(row, false);
-    }
-    return;
+  if (on) {
+    ShowNotAvailable(display_name);
+    LoadValue(row, false);
   }
 }
 
