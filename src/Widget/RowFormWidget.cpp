@@ -4,6 +4,7 @@
 #include "RowFormWidget.hpp"
 #include "Form/Panel.hpp"
 #include "Form/Button.hpp"
+#include "Form/CheckBox.hpp"
 #include "Form/HLine.hpp"
 #include "Look/DialogLook.hpp"
 #include "Dialogs/DialogSettings.hpp"
@@ -64,6 +65,7 @@ RowFormWidget::Row::GetMinimumHeight(const DialogLook &look,
     return ::GetMinimumHeight(GetControl(), look, vertical);
 
   case Type::BUTTON:
+  case Type::CHECK_BOX:
     return Layout::GetMinimumControlHeight();
 
   case Type::MULTI_LINE:
@@ -99,6 +101,7 @@ RowFormWidget::Row::GetMaximumHeight(const DialogLook &look,
     return ::GetMaximumHeight(GetControl(), look, vertical);
 
   case Type::BUTTON:
+  case Type::CHECK_BOX:
     return Layout::GetMaximumControlHeight();
 
   case Type::MULTI_LINE:
@@ -200,6 +203,7 @@ RowFormWidget::Row::HasFocus() const noexcept
   case Type::EDIT:
   case Type::MULTI_LINE:
   case Type::BUTTON:
+  case Type::CHECK_BOX:
   case Type::REMAINING:
     return window->HasFocus();
   }
@@ -318,6 +322,28 @@ RowFormWidget::AddButton(const char *label,
                         std::make_unique<Button>(panel, look.button, label,
                                                  button_rc, button_style,
                                                  std::move(callback)));
+}
+
+CheckBoxControl *
+RowFormWidget::AddCheckBox(const char *label, bool value,
+                           std::function<void(bool)> callback) noexcept
+{
+  assert(IsDefined());
+
+  const PixelRect rc = InitialControlRect(Layout::GetMinimumControlHeight());
+
+  WindowStyle style;
+  style.TabStop();
+
+  ContainerWindow &panel = (ContainerWindow &)GetWindow();
+
+  auto check_box = std::make_unique<CheckBoxControl>();
+  check_box->Create(panel, look, label, rc, style, std::move(callback));
+  check_box->SetBoxAtEnd();
+  check_box->SetState(value);
+
+  return &static_cast<CheckBoxControl &>(Add(Row::Type::CHECK_BOX,
+                                               std::move(check_box)));
 }
 
 void
