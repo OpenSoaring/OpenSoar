@@ -40,7 +40,7 @@ public:
 
 int main()
 {
-  plan_tests(13);
+  plan_tests(16);
 
   RecordingPort port;
   NullOperationEnvironment env;
@@ -103,5 +103,21 @@ int main()
 
   ok1(write_threw);
   ok1(port.written.empty());
+
+  // A failed send must not leave the driver ignoring the radio.
+  // Synthetic CRC-valid status for active 125.000 and standby 126.500 MHz.
+  constexpr std::array<std::uint8_t, 10> new_status{
+    0xa5, 0x14, 0x05, 0x96, 0x04, 0x60, 0x05, 0x50, 0xac, 0x54,
+  };
+  port.fail_write = false;
+  ok1(device->DataReceived(std::as_bytes(std::span{new_status}), info));
+  ok1(device->PutStandbyFrequency(RadioFrequency::FromKiloHertz(124000),
+                                  "", env));
+  constexpr std::array<std::uint8_t, 10> expected_after_failure{
+    0xa5, 0x14, 0x05, 0x16, 0x04, 0x60, 0x03, 0xc0, 0x07, 0x37,
+  };
+  ok(std::ranges::equal(port.written,
+                        std::as_bytes(std::span{expected_after_failure})),
+     "Status received after a failed send");
   return exit_status();
 }
