@@ -23,6 +23,7 @@
 #include "thread/Cond.hxx"
 #include "thread/Mutex.hxx"
 #include "util/CharUtil.hxx"
+#include "util/ScopeExit.hxx"
 #include "util/StaticFifoBuffer.hxx"
 #include "util/Compiler.h"
 #include "LogFile.hpp"
@@ -260,6 +261,9 @@ AR62xxDevice::Send(const uint8_t *msg,
       response = NO_RSP;
     }
     b_sending = true;
+    /* clear on every exit, including a throwing write, or the parser
+       would keep discarding radio status */
+    AtScopeExit(this) { b_sending = false; };
 
     /* Send the message */
     port.FullWrite(std::as_bytes(std::span{msg, msg_size}), env, CMD_TIMEOUT);
@@ -272,7 +276,6 @@ AR62xxDevice::Send(const uint8_t *msg,
       rx_cond.wait_for(lock, std::chrono::milliseconds(CMD_TIMEOUT));
       _response = response;
     }
-    b_sending = false;
     if (_response == ACK) {
       /* ACK received, finish, all went well */
       return true;
