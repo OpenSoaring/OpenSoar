@@ -66,8 +66,11 @@ public:
   /**
    * Run one calculation cycle for bulk replay (no UI triggers).
    * Call only while the worker thread is suspended.
+   *
+   * @param solve_contest false leaves out the contest optimisation
+   * for this fix (see TaskComputer::ProcessIdle())
    */
-  void ProcessReplayFix() noexcept;
+  void ProcessReplayFix(bool solve_contest=true) noexcept;
 
   /**
    * Reset the flight state of the GlideComputer before a replay

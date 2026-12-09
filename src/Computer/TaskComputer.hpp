@@ -97,7 +97,13 @@ public:
   void ProcessAutoTask(const NMEAInfo &basic, const DerivedInfo &calculated,
                        Waypoints &waypoints);
 
+  /**
+   * @param solve_contest false skips the contest optimisation for
+   * this pass; the replay seek uses it to search the contest only
+   * now and then, because it is by far the most expensive part of a
+   * pass and its result is only seen after the seek
+   */
   void ProcessIdle(const MoreData &basic, DerivedInfo &calculated,
                    const ComputerSettings &settings_computer,
-                   bool exhaustive=false);
+                   bool exhaustive=false, bool solve_contest=true);
 };
