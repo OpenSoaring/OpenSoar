@@ -545,7 +545,14 @@ GlueMapWindow::DrawFlightMode(Canvas &canvas,
   else
     bmp = &look.cruise_mode_icon;
 
-  offset += int(bmp->GetSize().width);
+  /* the icon variant picked for low pixel densities can end up
+     smaller than a fingertip; stretch it so the symbol is always
+     about 7 mm tall */
+  const unsigned target_height =
+    std::max(bmp->GetSize().height, Layout::vdpi * 7 / 25);
+  const PixelSize size = bmp->GetScaledSize(target_height);
+
+  offset += int(size.width);
 
   const int right = area.right - int(bottom_right_margin);
   bmp->Draw(canvas,
