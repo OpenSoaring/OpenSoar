@@ -842,6 +842,12 @@ Startup(UI::Display &display)
   {
     /* the replay options of the last session, also for a replay that
        the command line starts without the dialog */
+    /* fast jumps are the default: the contest result after a jump
+       is completed by the normal calculation anyway */
+    bool thin_seek = true;
+    Profile::Get(ProfileKeys::ReplayThinSeek, thin_seek);
+    backend_components->replay->SetThinSeek(thin_seek);
+
     bool nmea_output = false;
     Profile::Get(ProfileKeys::ReplayNMEAOutput, nmea_output);
     backend_components->replay->SetNMEAOutput(nmea_output);
