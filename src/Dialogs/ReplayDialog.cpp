@@ -8,6 +8,8 @@
 #include "Dialogs/Message.hpp"
 #include "Dialogs/WidgetDialog.hpp"
 #include "Widget/RowFormWidget.hpp"
+#include "Widget/ListWidget.hpp"
+#include "Renderer/TwoTextRowsRenderer.hpp"
 #include "UIGlobals.hpp"
 #include "Interface.hpp"
 #include "Components.hpp"
@@ -15,6 +17,8 @@
 #include "CalculationThread.hpp"
 #include "MergeThread.hpp"
 #include "Replay/Replay.hpp"
+#include "Profile/Profile.hpp"
+#include "Profile/Keys.hpp"
 #include "NMEA/CirclingInfo.hpp"
 #include "Form/DataField/Base.hpp"
 #include "Language/Language.hpp"
@@ -206,6 +210,240 @@ private:
     canvas.DrawPolygon(head, 3);
   }
 };
+
+/**
+ * The sources of an NMEA log (one per device that was connected when
+ * it was written), in the order of their rank.  As with the devices
+ * in flight, the source at the top has the say for every value it
+ * provides and the ones below only fill in what is missing; the user
+ * may switch sources off and move them, to see what another
+ * arrangement of the devices would have made of the same flight.
+ * Changes take effect at once, also in a running replay.
+ */
+class ReplaySourcesWidget final : public ListWidget {
+  NmeaReplaySources &sources;
+
+  Button *toggle_button = nullptr, *up_button = nullptr,
+    *down_button = nullptr;
+
+  TwoTextRowsRenderer row_renderer;
+
+public:
+  explicit ReplaySourcesWidget(NmeaReplaySources &_sources) noexcept
+    :sources(_sources) {}
+
+  void CreateButtons(WidgetDialog &dialog) noexcept {
+    toggle_button = dialog.AddButton(_("On/Off"), [this](){
+      Toggle(GetList().GetCursorIndex());
+    });
+    up_button = dialog.AddButton(_("Up"), [this](){
+      MoveUp(GetList().GetCursorIndex());
+    });
+    down_button = dialog.AddButton(_("Down"), [this](){
+      MoveDown(GetList().GetCursorIndex());
+    });
+    dialog.AddButton(_("Close"), mrOK);
+  }
+
+private:
+  void RefreshView() noexcept {
+    /* the replay may have met a new source meanwhile */
+    GetList().SetLength(sources.size());
+    GetList().Invalidate();
+    UpdateButtons();
+  }
+
+  void UpdateButtons() noexcept {
+    if (toggle_button == nullptr)
+      return;
+
+    const unsigned i = GetList().GetCursorIndex();
+    toggle_button->SetEnabled(i < sources.size());
+    up_button->SetEnabled(i > 0 && i < sources.size());
+    down_button->SetEnabled(i + 1 < sources.size());
+  }
+
+  void Toggle(unsigned i) noexcept {
+    if (i < sources.size())
+      sources.Toggle(i);
+    RefreshView();
+  }
+
+  void MoveUp(unsigned i) noexcept {
+    if (i == 0 || i >= sources.size())
+      return;
+    sources.MoveUp(i);
+    GetList().SetCursorIndex(i - 1);
+    RefreshView();
+  }
+
+  void MoveDown(unsigned i) noexcept {
+    if (i + 1 >= sources.size())
+      return;
+    sources.MoveUp(i + 1);
+    GetList().SetCursorIndex(i + 1);
+    RefreshView();
+  }
+
+public:
+  /* virtual methods from class Widget */
+  void Prepare(ContainerWindow &parent,
+               const PixelRect &rc) noexcept override {
+    const DialogLook &look = UIGlobals::GetDialogLook();
+    CreateList(parent, look, rc,
+               row_renderer.CalculateLayout(*look.list.font_bold,
+                                            look.small_font));
+    RefreshView();
+  }
+
+  /* virtual methods from class List::Handler */
+  void OnPaintItem(Canvas &canvas, const PixelRect rc,
+                   unsigned i) noexcept override {
+    if (i >= sources.size())
+      return;
+
+    const auto &source = sources[i];
+
+    StaticString<64> title;
+    title.Format("%u. %s", i + 1,
+                 source.label.empty() ? _("Lines without head")
+                 : source.label.c_str());
+    row_renderer.DrawFirstRow(canvas, rc, title.c_str());
+    row_renderer.DrawRightFirstRow(canvas, rc,
+                                   source.enabled ? _("On") : _("Off"));
+
+    /* the first source that is switched on has the say, wherever
+       it stands */
+    unsigned first_enabled = 0;
+    while (first_enabled < sources.size() &&
+           !sources[first_enabled].enabled)
+      ++first_enabled;
+
+    const char *text;
+    if (!source.enabled)
+      text = _("Left out of the replay and the NMEA output.");
+    else if (i == first_enabled)
+      text = _("Has the say for every value it provides.");
+    else
+      text = _("Fills in what the sources above do not provide.");
+    row_renderer.DrawSecondRow(canvas, rc, text);
+  }
+
+  void OnCursorMoved([[maybe_unused]] unsigned index) noexcept override {
+    UpdateButtons();
+  }
+
+  bool CanActivateItem([[maybe_unused]] unsigned index) const noexcept override {
+    return true;
+  }
+
+  void OnActivateItem(unsigned index) noexcept override {
+    Toggle(index);
+  }
+};
+
+static void
+ShowReplaySourcesDialog(NmeaReplaySources &sources) noexcept
+{
+  TWidgetDialog<ReplaySourcesWidget>
+    dialog(WidgetDialog::Full{}, UIGlobals::GetMainWindow(),
+           UIGlobals::GetDialogLook(), _("Data sources"));
+  dialog.SetWidget(sources);
+  dialog.GetWidget().CreateButtons(dialog);
+  dialog.EnableCursorSelection();
+  dialog.ShowModal();
+}
+
+/**
+ * The settings of the replay that most pilots never need: what goes
+ * out on the "NMEA output" ports and, for an NMEA log, its data
+ * sources.  They have a dialog of their own, so that the replay dialog
+ * shows only what a plain replay needs.
+ */
+class ReplayOptionsWidget final : public RowFormWidget {
+  enum Controls {
+    THIN_SEEK,
+    NMEA_OUTPUT,
+    OUTPUT_CURRENT_TIME,
+  };
+
+  Replay &replay;
+
+public:
+  ReplayOptionsWidget(Replay &_replay, const DialogLook &look) noexcept
+    :RowFormWidget(look), replay(_replay) {}
+
+  /* virtual methods from class Widget */
+  void Prepare([[maybe_unused]] ContainerWindow &parent,
+               [[maybe_unused]] const PixelRect &rc) noexcept override {
+    AddBoolean(_("Fast jumps"),
+               _("A jump sends every fix on the way through the computers, "
+                 "so that the trail, the statistics, the wind and the "
+                 "flight phases stay complete.  On: the contest is "
+                 "searched only once per minute of the flight during a "
+                 "jump, which makes long jumps several times faster; its "
+                 "result is completed after the jump.  Off: the contest "
+                 "is searched on every fix, as in flight."),
+               replay.IsThinSeek());
+    GetDataField(THIN_SEEK).SetOnModified([this]{
+      const bool value = GetValueBoolean(THIN_SEEK);
+      replay.SetThinSeek(value);
+      Profile::Set(ProfileKeys::ReplayThinSeek, value);
+      Profile::Save();
+    });
+
+    AddBoolean(_("NMEA output"),
+               _("Send the replayed flight out on the ports with the "
+                 "\"NMEA output\" driver, as received data goes out in "
+                 "flight: an NMEA log line by line, an IGC file or a sensor "
+                 "log as position, altitude and vario sentences built from "
+                 "it.  Meanwhile the data received from the devices is not "
+                 "passed on to these ports, so that the two do not mix.  "
+                 "Off: these ports carry the received data as without a "
+                 "replay."),
+               replay.GetNMEAOutput());
+    GetDataField(NMEA_OUTPUT).SetOnModified([this]{
+      const bool value = GetValueBoolean(NMEA_OUTPUT);
+      replay.SetNMEAOutput(value);
+      SetRowEnabled(OUTPUT_CURRENT_TIME, value);
+      Profile::Set(ProfileKeys::ReplayNMEAOutput, value);
+      Profile::Save();
+    });
+
+    AddBoolean(_("NMEA output: current time"),
+               _("Off: the replayed sentences carry the times recorded in "
+                 "the file.  On: the current time and date, so that a "
+                 "device behind such a port takes the replay for live "
+                 "data."),
+               replay.GetOutputCurrentTime());
+    GetDataField(OUTPUT_CURRENT_TIME).SetOnModified([this]{
+      const bool value = GetValueBoolean(OUTPUT_CURRENT_TIME);
+      replay.SetOutputCurrentTime(value);
+      Profile::Set(ProfileKeys::ReplayOutputCurrentTime, value);
+      Profile::Save();
+    });
+    SetRowEnabled(OUTPUT_CURRENT_TIME, replay.GetNMEAOutput());
+
+    /* only an NMEA log has sources to choose from; the dialog is
+       built anew each time, so the row is simply left out otherwise */
+    if (!replay.GetNmeaSources().empty())
+      AddButton(_("Data sources"), [this](){
+        ShowReplaySourcesDialog(replay.GetNmeaSources());
+      });
+  }
+};
+
+static void
+ShowReplayOptionsDialog(Replay &replay) noexcept
+{
+  const DialogLook &look = UIGlobals::GetDialogLook();
+  TWidgetDialog<ReplayOptionsWidget>
+    dialog(WidgetDialog::Auto{}, UIGlobals::GetMainWindow(), look,
+           _("Replay options"));
+  dialog.SetWidget(replay, look);
+  dialog.AddButton(_("Close"), mrOK);
+  dialog.ShowModal();
+}
 
 /**
  * The replay as a tape deck: |< start, T/O takeoff, << back and >>
@@ -625,6 +863,11 @@ ShowReplayDialog(Replay &replay) noexcept
 
   WidgetDialog dialog(WidgetDialog::Auto{}, UIGlobals::GetMainWindow(),
                       look, _("Replay"), panel);
+
+  /* the settings most pilots never need, out of the way */
+  dialog.AddButton(_("Options"), [&replay](){
+    ShowReplayOptionsDialog(replay);
+  });
 
   /* "Hide" only closes the window - the replay keeps running */
   dialog.AddButton(_("Hide"), mrOK);
