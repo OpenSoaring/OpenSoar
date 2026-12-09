@@ -147,6 +147,18 @@ v7.45.25.t1 (first test version of the rebased OpenSoar)
   which now shows two arrows - the average in light blue (gray when
   OpenSoar estimated it itself), the live wind in light green - and
   to the vario display page, whose centre arrow prefers it
+* replay: flight sensor logs in the LRSX format (*.lrsx) play
+  directly - pick the file in the replay dialog like an IGC or NMEA
+  log, no external player needed.  The raw GNSS fixes, pressures,
+  supply voltage, g load and (with a D-GNSS compass) the true
+  heading feed the replay; vario, wind and circling come from the
+  usual computations.  The replay dialog is a tape deck for all
+  replay files, its buttons drawn as icons in one row: |< start,
+  T/O takeoff, << back 10 minutes (jumps work backwards too), a
+  play/pause toggle, >> forward 10 minutes, and >| plays the rest
+  at once, so the whole flight lands in the trail and the
+  statistics (barogram, distances, speeds).  "Hide" closes only the
+  window and leaves the replay running; "Cancel" ends it
 * devices
   - SteFly device family: RemoteStick (auto-detected on its own
     device slot, never occupying a user-configurable port) and
