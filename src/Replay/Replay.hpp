@@ -245,6 +245,59 @@ public:
                    CalculationThread &calculation_thread,
                    JobRunner &runner) noexcept;
 
+  /**
+   * Jump back by the given duration, rounded down to a whole flight
+   * minute, through SeekToFlightElapsedMinutes(): the recording
+   * restarts and is replayed up to there, so the trail and the
+   * statistics stay complete.  A jump beyond the first fix lands on
+   * the first fix.
+   */
+  bool SeekBackward(FloatDuration delta,
+                    MergeThread &merge_thread,
+                    CalculationThread &calculation_thread,
+                    JobRunner &runner) noexcept;
+
+  /**
+   * Jump to the takeoff: the first fix after which the computers
+   * consider the aircraft flying.  When the takeoff lies behind the
+   * current position, the recording restarts first.
+   *
+   * @return false when the recording ends without a takeoff
+   */
+  bool SeekToTakeoff(MergeThread &merge_thread,
+                     CalculationThread &calculation_thread,
+                     JobRunner &runner) noexcept;
+
+  /**
+   * Apply the rest of the recording at once, so the whole flight
+   * lands in the trail and the statistics, and hold at its end.
+   */
+  bool SeekToEnd(MergeThread &merge_thread,
+                 CalculationThread &calculation_thread,
+                 JobRunner &runner) noexcept;
+
+  /** the number of fixes read from the recording so far */
+  unsigned GetFixCount() const noexcept {
+    return fixes_read;
+  }
+
+  bool IsPaused() const noexcept {
+    return time_scale <= 0;
+  }
+
+  /** is a seek running right now? */
+  bool IsSeeking() const noexcept {
+    return seeking;
+  }
+
+  /**
+   * How much of the recording has been played: 0..1, or a negative
+   * value when that is unknown.  An IGC file counts its B records,
+   * other formats ask their reader.
+   */
+  [[gnu::pure]]
+  double GetProgress() const noexcept;
+
 private:
   /**
    * Fill #recording_scan, reading the file once.  The first 500 ms

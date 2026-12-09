@@ -792,6 +792,123 @@ Replay::SeekForward(FloatDuration delta,
 }
 
 bool
+Replay::SeekBackward(FloatDuration delta,
+                     MergeThread &merge_thread,
+                     CalculationThread &calculation_thread,
+                     JobRunner &runner) noexcept
+{
+  /* an empty path means demo mode, which has no recording to seek
+     in */
+  if (!IsActive() || path == nullptr || path.empty() ||
+      !virtual_time.IsDefined() || delta.count() <= 0)
+    return false;
+
+  bool scan_cancelled = false;
+  if (!PrepareRecordingScan(runner, scan_cancelled))
+    return scan_cancelled;
+
+  /* the flight minute of the current position; without an origin
+     (no fix played yet) there is nothing behind to go back to */
+  if (!recording_scan.start_time.IsDefined())
+    return SeekToFlightElapsedMinutes(0, merge_thread, calculation_thread,
+                                      runner);
+
+  const double target =
+    (virtual_time - recording_scan.start_time).count() - delta.count();
+  const unsigned minutes = target > 0
+    ? unsigned(target / 60.)
+    : 0;
+
+  return SeekToFlightElapsedMinutes(minutes, merge_thread,
+                                    calculation_thread, runner);
+}
+
+bool
+Replay::SeekToTakeoff(MergeThread &merge_thread,
+                      CalculationThread &calculation_thread,
+                      JobRunner &runner) noexcept
+{
+  if (!IsActive() || path == nullptr || path.empty())
+    return false;
+
+  bool behind;
+  {
+    const std::lock_guard lock{device_blackboard.mutex};
+    const auto &flight = device_blackboard.Calculated().flight;
+    behind = flight.flying || flight.takeoff_time.IsDefined();
+  }
+
+  /* back to the start when the takeoff has been passed already, or
+     when no fix has been played yet (the forward scan needs a
+     position to start from) */
+  if (behind || !virtual_time.IsDefined()) {
+    if (!SeekToFlightElapsedMinutes(0, merge_thread, calculation_thread,
+                                    runner))
+      return false;
+
+    if (!virtual_time.IsDefined())
+      return false;
+  }
+
+  const unsigned total_fixes = recording_scan_valid
+    ? recording_scan.fix_lines
+    : 0;
+  const unsigned start_fixes = fixes_read;
+
+  bool warped = false;
+  bool found = false;
+  const bool reached =
+    ForwardScan(merge_thread, calculation_thread, runner,
+                [this, &found, total_fixes, start_fixes,
+                 progress_clock = PeriodClock{}]
+                (OperationEnvironment &env) mutable {
+    if (progress_clock.CheckUpdate(PROGRESS_UPDATE_INTERVAL) &&
+        total_fixes > start_fixes) {
+      env.SetProgressRange(total_fixes - start_fixes);
+      env.SetProgressPosition(std::min(fixes_read - start_fixes,
+                                       total_fixes - start_fixes));
+    }
+
+    /* the computers decide, as in flight: the first fix after which
+       the aircraft counts as flying */
+    found = device_blackboard.Calculated().flight.flying;
+    return found;
+  }, warped);
+
+  return reached && (found || !warped);
+}
+
+bool
+Replay::SeekToEnd(MergeThread &merge_thread,
+                  CalculationThread &calculation_thread,
+                  JobRunner &runner) noexcept
+{
+  if (!IsActive() || path == nullptr || path.empty())
+    return false;
+
+  if (!virtual_time.IsDefined() &&
+      !SeekToFlightElapsedMinutes(0, merge_thread, calculation_thread,
+                                  runner))
+    return false;
+
+  /* longer than any recording: the scan stops at its end */
+  return SeekForward(FloatDuration{(double)MAX_SEEK_MINUTES * 60.},
+                     merge_thread, calculation_thread, runner);
+}
+
+double
+Replay::GetProgress() const noexcept
+{
+  if (replay == nullptr)
+    return -1;
+
+  if (recording_scan_valid && recording_scan.fix_lines > 0)
+    return std::min(1., double(fixes_read) / recording_scan.fix_lines);
+
+  return replay->GetProgress();
+}
+
+bool
 Replay::SeekToNextFlightMode(CirclingMode mode,
                               MergeThread &merge_thread,
                               CalculationThread &calculation_thread,
