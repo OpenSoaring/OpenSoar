@@ -98,7 +98,7 @@ void
 ApplyReplayFix(DeviceBlackboard &device_blackboard,
                MergeThread &merge_thread,
                CalculationThread &calculation_thread,
-               const NMEAInfo &fix) noexcept
+               const NMEAInfo &fix, bool solve_contest) noexcept
 {
   {
     const std::lock_guard lock{device_blackboard.mutex};
@@ -106,7 +106,7 @@ ApplyReplayFix(DeviceBlackboard &device_blackboard,
   }
 
   merge_thread.ProcessReplayFix();
-  calculation_thread.ProcessReplayFix();
+  calculation_thread.ProcessReplayFix(solve_contest);
 }
 
 /**
@@ -448,6 +448,7 @@ Replay::SeekToFlightElapsedMinutes(unsigned minutes,
   };
 
   seeking = true;
+  last_contest_solve = TimeStamp::Undefined();
 
   const ScopedWorkerSuspend suspend{merge_thread, calculation_thread};
 
@@ -522,7 +523,7 @@ Replay::SeekToFlightElapsedMinutes(unsigned minutes,
       day_offset = new_offset;
 
       ApplyReplayFix(device_blackboard, merge_thread, calculation_thread,
-                     next_data);
+                     next_data, IsContestDue(next_data.time));
       last_raw = next_data.time;
 
       if (progress_clock.CheckUpdate(PROGRESS_UPDATE_INTERVAL)) {
@@ -576,8 +577,10 @@ Replay::SeekToFlightElapsedMinutes(unsigned minutes,
     }
 
     if (cli->Ready())
+      /* the last fix of the seek always searches the contest */
       ApplyReplayFix(device_blackboard, merge_thread, calculation_thread,
-                     MakeInterpolatedFix(*cli, virtual_time, next_data));
+                     MakeInterpolatedFix(*cli, virtual_time, next_data),
+                     true);
   }
 
   fast_forward = TimeStamp::Undefined();
@@ -617,6 +620,7 @@ Replay::ForwardScan(MergeThread &merge_thread,
   };
 
   seeking = true;
+  last_contest_solve = TimeStamp::Undefined();
 
   const ScopedWorkerSuspend suspend{merge_thread, calculation_thread};
 
@@ -662,7 +666,7 @@ Replay::ForwardScan(MergeThread &merge_thread,
       day_offset = new_offset;
 
       ApplyReplayFix(device_blackboard, merge_thread, calculation_thread,
-                     next_data);
+                     next_data, IsContestDue(next_data.time));
       last_raw = next_data.time;
 
       if (cli != nullptr)
@@ -906,6 +910,20 @@ Replay::GetProgress() const noexcept
     return std::min(1., double(fixes_read) / recording_scan.fix_lines);
 
   return replay->GetProgress();
+}
+
+bool
+Replay::IsContestDue(TimeStamp time) noexcept
+{
+  if (!thin_seek)
+    return true;
+
+  if (last_contest_solve.IsDefined() && time >= last_contest_solve &&
+      time - last_contest_solve < THIN_CONTEST_INTERVAL)
+    return false;
+
+  last_contest_solve = time;
+  return true;
 }
 
 bool

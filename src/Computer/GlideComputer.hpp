@@ -93,7 +93,7 @@ public:
   /**
    * Process slow calculations. Called by the CalculationThread.
    */
-  void ProcessIdle(bool exhaustive=false);
+  void ProcessIdle(bool exhaustive=false, bool solve_contest=true);
 
   void ProcessExhaustive() {
     ProcessIdle(true);

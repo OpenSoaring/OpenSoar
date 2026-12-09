@@ -88,6 +88,20 @@ class Replay final
   bool seeking = false;
 
   /**
+   * Shall a seek search the contest only every
+   * #THIN_CONTEST_INTERVAL of recording time instead of on every
+   * fix?  Everything else (trail, statistics, wind, flight phases,
+   * the log book) is still computed on every fix.
+   */
+  bool thin_seek = false;
+
+  /** the recording time of the last fix a seek searched the contest
+      on */
+  TimeStamp last_contest_solve = TimeStamp::Undefined();
+
+  static constexpr FloatDuration THIN_CONTEST_INTERVAL{60};
+
+  /**
    * Was Stop() called while #seeking?  The scan polls this flag and
    * stops, and the seek then performs the deferred Stop().
    */
@@ -276,6 +290,20 @@ public:
                  CalculationThread &calculation_thread,
                  JobRunner &runner) noexcept;
 
+  /**
+   * Thin out the work of a seek: the contest is then searched only
+   * once per minute of the recording instead of on every fix, which
+   * makes long jumps several times faster.  The contest result is
+   * completed by the normal calculation after the seek.
+   */
+  void SetThinSeek(bool _thin_seek) noexcept {
+    thin_seek = _thin_seek;
+  }
+
+  bool IsThinSeek() const noexcept {
+    return thin_seek;
+  }
+
   /** the number of fixes read from the recording so far */
   unsigned GetFixCount() const noexcept {
     return fixes_read;
@@ -307,6 +335,12 @@ private:
    * @return true when the cache is valid
    */
   bool PrepareRecordingScan(JobRunner &runner, bool &cancelled) noexcept;
+
+  /**
+   * Shall the seek search the contest on the fix with this recording
+   * time?  Always true unless #thin_seek is set.
+   */
+  bool IsContestDue(TimeStamp time) noexcept;
 
   /**
    * Read the next fix from the #AbstractReplay, keeping #fixes_read
