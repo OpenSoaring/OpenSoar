@@ -2,26 +2,220 @@
 // Copyright The XCSoar Project
 
 #include "ReplayDialog.hpp"
-
-#include "BackendComponents.hpp"
-#include "Components.hpp"
 #include "Dialogs/DataManagement/ExportFlightsPanel.hpp"
 #include "Dialogs/Error.hpp"
 #include "Dialogs/JobDialog.hpp"
 #include "Dialogs/Message.hpp"
 #include "Dialogs/WidgetDialog.hpp"
-#include "Form/DataField/Base.hpp"
-#include "Form/DataField/File.hpp"
-#include "Interface.hpp"
-#include "Language/Language.hpp"
-#include "NMEA/CirclingInfo.hpp"
-#include "Renderer/SymbolButtonRenderer.hpp"
-#include "Replay/Replay.hpp"
-#include "Repository/FileType.hpp"
-#include "UIGlobals.hpp"
 #include "Widget/RowFormWidget.hpp"
+#include "UIGlobals.hpp"
+#include "Interface.hpp"
+#include "Components.hpp"
+#include "BackendComponents.hpp"
+#include "CalculationThread.hpp"
+#include "MergeThread.hpp"
+#include "Replay/Replay.hpp"
+#include "NMEA/CirclingInfo.hpp"
+#include "Form/DataField/Base.hpp"
+#include "Language/Language.hpp"
+#include "Repository/FileType.hpp"
+#include "system/Path.hpp"
+#include "Form/DataField/File.hpp"
+#include "Form/Button.hpp"
+#include "Form/ButtonPanel.hpp"
+#include "Widget/ButtonPanelWidget.hpp"
+#include "Renderer/ButtonRenderer.hpp"
+#include "Renderer/SymbolRenderer.hpp"
+#include "Look/ButtonLook.hpp"
+#include "Look/DialogLook.hpp"
+#include "ui/canvas/Canvas.hpp"
+#include "ui/canvas/Icon.hpp"
+#include "ui/canvas/Brush.hpp"
+#include "Resources.hpp"
 #include "ui/event/PeriodicTimer.hpp"
+#include "time/BrokenTime.hpp"
+#include "util/StaticString.hxx"
 
+#include <algorithm>
+#include <chrono>
+#include <memory>
+
+/**
+ * The play/pause toggle: it renders the pause bars while the replay
+ * is playing, the play triangle while it is paused or off.
+ */
+class PlayPauseButtonRenderer final : public ButtonRenderer {
+  ButtonFrameRenderer frame_renderer;
+  const Replay &replay;
+
+public:
+  PlayPauseButtonRenderer(const ButtonLook &_look,
+                          const Replay &_replay) noexcept
+    :frame_renderer(_look), replay(_replay) {}
+
+  void DrawButton(Canvas &canvas, const PixelRect &rc,
+                  ButtonState state) const noexcept override {
+    frame_renderer.DrawButton(canvas, rc, state);
+
+    const ButtonLook &look = frame_renderer.GetLook();
+
+    canvas.SelectNullPen();
+
+    switch (state) {
+    case ButtonState::DISABLED:
+      canvas.Select(look.disabled.brush);
+      break;
+
+    case ButtonState::FOCUSED:
+    case ButtonState::PRESSED:
+      canvas.Select(look.focused.foreground_brush);
+      break;
+
+    case ButtonState::SELECTED:
+      canvas.Select(look.selected.foreground_brush);
+      break;
+
+    case ButtonState::ENABLED:
+      canvas.Select(look.standard.foreground_brush);
+      break;
+    }
+
+    const PixelRect draw_rc = frame_renderer.GetDrawingRect(rc, state);
+    if (replay.IsActive() && !replay.IsPaused())
+      SymbolRenderer::DrawMedia(canvas, draw_rc,
+                                SymbolRenderer::MediaSymbol::PAUSE);
+    else
+      SymbolRenderer::DrawArrow(canvas, draw_rc, SymbolRenderer::RIGHT);
+  }
+};
+
+/**
+ * A button of the jump row: an arrow and the symbol of the flight
+ * phase it jumps to, the circling symbol for a thermal and the glide
+ * symbol for a glide.  The arrow points at the symbol - "-> O" jumps
+ * forward to the next one, "O <-" back to the previous one.
+ */
+class JumpButtonRenderer final : public ButtonRenderer {
+public:
+  enum class Kind { THERMAL, GLIDE };
+
+private:
+  ButtonFrameRenderer frame_renderer;
+  MaskedIcon icon;
+  const bool forward;
+
+public:
+  JumpButtonRenderer(const ButtonLook &_look, Kind kind,
+                     bool _forward) noexcept
+    :frame_renderer(_look), forward(_forward) {
+    /* the ..._ALL macros expand to an argument list */
+    if (kind == Kind::THERMAL)
+      icon.LoadResource(IDB_CLIMB_ALL);
+    else
+      icon.LoadResource(IDB_CRUISE_ALL);
+  }
+
+  void DrawButton(Canvas &canvas, const PixelRect &rc,
+                  ButtonState state) const noexcept override {
+    frame_renderer.DrawButton(canvas, rc, state);
+
+    const ButtonLook &look = frame_renderer.GetLook();
+
+    Color color;
+    switch (state) {
+    case ButtonState::DISABLED:
+      color = look.disabled.color;
+      break;
+
+    case ButtonState::FOCUSED:
+    case ButtonState::PRESSED:
+      color = look.focused.foreground_color;
+      break;
+
+    case ButtonState::SELECTED:
+      color = look.selected.foreground_color;
+      break;
+
+    case ButtonState::ENABLED:
+    default:
+      color = look.standard.foreground_color;
+      break;
+    }
+
+    const PixelRect draw_rc = frame_renderer.GetDrawingRect(rc, state);
+    const int height = int(draw_rc.GetHeight());
+    if (height <= 4)
+      return;
+
+    /* symbol and arrow side by side, centred together */
+    const int symbol_size = std::max(4, height * 4 / 5);
+    const int arrow_length = std::max(4, height * 3 / 5);
+    const int gap = std::max(2, symbol_size / 5);
+    const int total = symbol_size + gap + arrow_length;
+
+    const auto center = draw_rc.GetCenter();
+    const int left = center.x - total / 2;
+
+    int arrow_left, symbol_center_x;
+    if (forward) {
+      arrow_left = left;
+      symbol_center_x = left + arrow_length + gap + symbol_size / 2;
+    } else {
+      symbol_center_x = left + symbol_size / 2;
+      arrow_left = left + symbol_size + gap;
+    }
+
+    DrawArrow(canvas, arrow_left, arrow_left + arrow_length, center.y,
+              forward, color);
+
+    if (icon.IsDefined())
+      icon.Draw(canvas, {symbol_center_x, center.y}, unsigned(symbol_size));
+  }
+
+private:
+  /**
+   * A real arrow with shaft and head between \a x1 and \a x2, the head
+   * at the right end if \a right.
+   */
+  static void DrawArrow(Canvas &canvas, int x1, int x2, int y, bool right,
+                        Color color) noexcept {
+    const int length = x2 - x1;
+    const int head_length = std::max(3, length * 2 / 5);
+    const int head_half = std::max(2, length / 3);
+    const int shaft_half = std::max(1, length / 14);
+
+    const Brush brush(color);
+    canvas.SelectNullPen();
+    canvas.Select(brush);
+
+    /* the shaft, up to the base of the head */
+    if (right)
+      canvas.DrawRectangle(PixelRect{x1, y - shaft_half,
+                                     x2 - head_length, y + shaft_half + 1});
+    else
+      canvas.DrawRectangle(PixelRect{x1 + head_length, y - shaft_half,
+                                     x2, y + shaft_half + 1});
+
+    const int tip = right ? x2 : x1;
+    const int base = right ? x2 - head_length : x1 + head_length;
+    const BulkPixelPoint head[3] = {
+      {tip, y},
+      {base, y - head_half},
+      {base, y + head_half},
+    };
+    canvas.DrawPolygon(head, 3);
+  }
+};
+
+/**
+ * The replay as a tape deck: |< start, T/O takeoff, << back and >>
+ * forward ten minutes, play/pause, >| the rest of the flight at once,
+ * and below it jumps to the next thermal, the next glide and a flight
+ * minute.  Every jump is one of XCSoar's replay seeks: the fixes on
+ * the way go through the computers, so the trail and the statistics
+ * stay complete, and a long one shows a progress dialog that can be
+ * cancelled.
+ */
 class ReplayControlWidget final
   : public RowFormWidget
 {
@@ -29,61 +223,128 @@ class ReplayControlWidget final
     FILE,
     RATE,
     FLIGHT_MINUTES,
+    STATUS,
   };
 
   Replay &replay;
-  Button *play_stop_button = nullptr;
-  Button *seek_buttons[4]{};
-  bool showing_stop = false;
+
+  ButtonPanelWidget *buttons_widget = nullptr;
+  Button *play_button = nullptr;
+
+  UI::PeriodicTimer status_timer{[this]{ UpdateStatus(); }};
 
 public:
   ReplayControlWidget(Replay &_replay, const DialogLook &look) noexcept
     :RowFormWidget(look), replay(_replay) {}
 
-  void CreateButtons(WidgetDialog &dialog) noexcept {
-    play_stop_button = dialog.AddSymbolButton(
-      SymbolRenderer::Icon::PLAY, [this]() { OnPlayStopClicked(); });
-    seek_buttons[0] =
-      dialog.AddButton(_("+10'"), [this](){ OnSkipClicked(); });
-    seek_buttons[1] =
-      dialog.AddButton(_("Seek"), [this](){ OnSeekClicked(); });
-    seek_buttons[2] = dialog.AddButton(
-        _("Circling"), [this](){ OnSeekNextCirclingClicked(); });
-    seek_buttons[3] =
-      dialog.AddButton(_("Cruise"), [this](){ OnSeekNextCruiseClicked(); });
-    UpdateButtons();
+  void SetButtonPanel(ButtonPanelWidget &_buttons) noexcept {
+    buttons_widget = &_buttons;
   }
 
-  void UpdateButtons() noexcept
-  {
-    const bool active = replay.IsActive();
-    if (showing_stop != active) {
-      showing_stop = active;
-      auto &renderer =
-        static_cast<SymbolButtonRenderer &>(play_stop_button->GetRenderer());
-      renderer.SetIcon(active ? SymbolRenderer::Icon::STOP
-                              : SymbolRenderer::Icon::PLAY);
-      play_stop_button->Invalidate();
-    }
-
-    for (auto *button : seek_buttons)
-      button->SetEnabled(active);
-  }
-
-private:
-  void OnPlayStopClicked() noexcept;
-  void OnSkipClicked() noexcept;
-  void OnSeekClicked() noexcept;
-  void OnSeekNextCirclingClicked() noexcept;
-  void OnSeekNextCruiseClicked() noexcept;
-
-  static bool EditReplayFile(const char *caption, DataField &df,
-                             const char *help_text);
-
-public:
   /* virtual methods from class Widget */
   void Prepare(ContainerWindow &parent,
                const PixelRect &rc) noexcept override;
+
+  void Show(const PixelRect &rc) noexcept override {
+    RowFormWidget::Show(rc);
+    UpdateStatus();
+    status_timer.Schedule(std::chrono::milliseconds(500));
+  }
+
+  void Hide() noexcept override {
+    status_timer.Cancel();
+    RowFormWidget::Hide();
+  }
+
+private:
+  /**
+   * The status row below the settings: the current fix number, its
+   * UTC time and - when the input can tell - how much of the file
+   * has been played.
+   */
+  void UpdateStatus() noexcept {
+    StaticString<64> text;
+
+    if (!replay.IsActive()) {
+      text = "-";
+    } else {
+      text.Format("#%u", replay.GetFixCount());
+
+      const TimeStamp t = replay.GetVirtualTime();
+      if (t.IsDefined()) {
+        const unsigned second_of_day =
+          unsigned(std::chrono::duration_cast<std::chrono::seconds>(t.ToDuration()).count())
+          % 86400u;
+        const BrokenTime bt = BrokenTime::FromSecondOfDayChecked(second_of_day);
+        text.AppendFormat("  %02u:%02u:%02u UTC",
+                          bt.hour, bt.minute, bt.second);
+      }
+
+      /* "paused" is left out: the play button and the rate already
+         show it, and the row is narrow on small screens */
+      const double progress = replay.GetProgress();
+      if (progress >= 0)
+        text.AppendFormat("  %u%%",
+                          unsigned(std::clamp(progress, 0., 1.) * 100));
+    }
+
+    SetText(STATUS, text.c_str());
+
+    /* the play/pause button follows the engine state */
+    if (play_button != nullptr)
+      play_button->Invalidate();
+  }
+
+  /** the tape deck, one row, left to right */
+  void CreateTapeButtons(ButtonPanel &panel) noexcept {
+    panel.AddSymbol("|<", [this](){ OnResetClicked(); });
+    panel.AddSymbol("T/O", [this](){ OnTakeoffClicked(); });
+    panel.AddSymbol("<<", [this](){ OnRewindClicked(); });
+    play_button =
+      panel.Add(std::make_unique<PlayPauseButtonRenderer>(GetLook().button,
+                                                          replay),
+                [this](){ OnPlayPauseClicked(); });
+    panel.AddSymbol(">>", [this](){ OnFastForwardClicked(); });
+    panel.AddSymbol(">|", [this](){ OnEndClicked(); });
+  }
+
+  /**
+   * The row below the tape deck: on to the next thermal, on to the
+   * next glide, and to the flight minute entered above.
+   */
+  void CreateJumpButtons(ButtonPanel &panel) noexcept {
+    const ButtonLook &look = GetLook().button;
+    using Kind = JumpButtonRenderer::Kind;
+    panel.Add(std::make_unique<JumpButtonRenderer>(look, Kind::THERMAL,
+                                                   true),
+              [this](){ OnNextPhaseClicked(CirclingMode::CLIMB); });
+    panel.Add(std::make_unique<JumpButtonRenderer>(look, Kind::GLIDE,
+                                                   true),
+              [this](){ OnNextPhaseClicked(CirclingMode::CRUISE); });
+    panel.Add(_("Seek"), [this](){ OnSeekMinuteClicked(); });
+  }
+
+  bool StartFromFile() noexcept;
+  bool StartIfInactive() noexcept;
+
+  /**
+   * Run one seek of the replay with the threads it needs and a
+   * progress dialog for a long one; the play/pause state stays.
+   */
+  template<typename F>
+  bool RunSeek(F &&seek) noexcept;
+
+  void OnPlayPauseClicked() noexcept;
+  void OnResetClicked() noexcept;
+  void OnTakeoffClicked() noexcept;
+  void OnRewindClicked() noexcept;
+  void OnFastForwardClicked() noexcept;
+  void OnEndClicked() noexcept;
+  void OnNextPhaseClicked(CirclingMode mode) noexcept;
+  void OnSeekMinuteClicked() noexcept;
+
+  static bool EditReplayFile(const char *caption, DataField &df,
+                             const char *help_text);
 };
 
 void
@@ -91,7 +352,7 @@ ReplayControlWidget::Prepare([[maybe_unused]] ContainerWindow &parent,
                              [[maybe_unused]] const PixelRect &rc) noexcept
 {
   WndProperty &file = *AddFile(_("Flight"),
-          _("Name of file to replay. May be an IGC file (.igc) or a raw NMEA log file (.nmea). Leave blank to run the demo."),
+          _("Name of file to replay. May be an IGC file (.igc), a raw NMEA log file (.nmea) or a flight sensor log (.lrsx). Leave blank to run the demo."),
           {},
           {FileType::NMEA, FileType::IGC, FileType::SENSORLOG},
           true);
@@ -112,47 +373,204 @@ ReplayControlWidget::Prepare([[maybe_unused]] ContainerWindow &parent,
                "recording started."),
              "%u", "%u",
              0, Replay::MAX_SEEK_MINUTES, 1, 0);
+
+  AddReadOnly(_("Position"),
+              _("The current fix number, its UTC time, and how much of the file has been played.  "
+                "The buttons work like a tape deck: |< back to the start, "
+                "T/O jump to the takeoff, << jump back 10 minutes, "
+                "play/pause, >> forward 10 minutes, >| the rest of the "
+                "flight at once.  Below: on to the next thermal, on to the "
+                "next glide, and to the flight minute above.  Every jump "
+                "takes the fixes on the way through the computers, so the "
+                "trail and the statistics stay complete; a long one shows "
+                "its progress and can be cancelled.  Paused stays paused.  "
+                "\"Hide\" leaves the replay running; \"Cancel\" ends it."),
+              "-");
+
+  CreateTapeButtons(buttons_widget->GetButtonPanel());
+  CreateJumpButtons(buttons_widget->GetButtonPanel());
 }
 
-inline void
-ReplayControlWidget::OnPlayStopClicked() noexcept
+inline bool
+ReplayControlWidget::StartFromFile() noexcept
 {
-  if (showing_stop) {
-    replay.Stop();
-  } else if (!replay.IsActive()) {
-    try {
-      replay.Start(GetValueFile(FILE),
-                   CommonInterface::GetSystemSettings().devices[0]);
-    } catch (...) {
-      ShowError(std::current_exception(), _("Replay"));
-    }
+  const Path path = GetValueFile(FILE);
+
+  try {
+    replay.Start(path, CommonInterface::GetSystemSettings().devices[0]);
+  } catch (...) {
+    ShowError(std::current_exception(), _("Replay"));
+    return false;
   }
 
-  UpdateButtons();
+  return true;
 }
 
-inline void
-ReplayControlWidget::OnSkipClicked() noexcept
+/**
+ * A jump pressed while no replay runs starts the chosen file paused,
+ * so that the jump has a recording to work on.
+ */
+inline bool
+ReplayControlWidget::StartIfInactive() noexcept
+{
+  if (replay.IsActive())
+    return true;
+
+  if (!StartFromFile())
+    return false;
+
+  replay.SetTimeScale(0);
+  return true;
+}
+
+template<typename F>
+inline bool
+ReplayControlWidget::RunSeek(F &&seek) noexcept
 {
   if (backend_components == nullptr ||
       backend_components->merge_thread == nullptr ||
       backend_components->calculation_thread == nullptr)
-    return;
-
-  if (!replay.IsActive()) {
-    ShowMessageBox(_("Replay is not active."), _("Replay"), MB_OK);
-    return;
-  }
+    return false;
 
   DialogJobRunner runner{UIGlobals::GetMainWindow(),
                          UIGlobals::GetDialogLook(),
                          _("Replay"), true};
 
+  const bool result = seek(*backend_components->merge_thread,
+                           *backend_components->calculation_thread,
+                           runner);
+  UpdateStatus();
+  return result;
+}
+
+inline void
+ReplayControlWidget::OnPlayPauseClicked() noexcept
+{
+  if (replay.IsActive() && !replay.IsPaused()) {
+    /* pause; another press continues from here */
+    replay.SetTimeScale(0);
+    UpdateStatus();
+    return;
+  }
+
+  if (!replay.IsActive()) {
+    if (!StartFromFile())
+      return;
+  }
+
+  double rate = GetValueFloat(RATE);
+  if (rate <= 0) {
+    rate = 1;
+    LoadValue(RATE, rate);
+  }
+  replay.SetTimeScale(rate);
+  UpdateStatus();
+}
+
+/**
+ * Back to the very beginning of the file, keeping the play/pause
+ * state.
+ */
+inline void
+ReplayControlWidget::OnResetClicked() noexcept
+{
+  if (!StartIfInactive())
+    return;
+
+  if (!RunSeek([this](MergeThread &m, CalculationThread &c, JobRunner &r){
+        return replay.SeekToFlightElapsedMinutes(0, m, c, r);
+      }))
+    ShowMessageBox(_("Could not seek replay."), _("Replay"), MB_OK);
+}
+
+inline void
+ReplayControlWidget::OnTakeoffClicked() noexcept
+{
+  if (!StartIfInactive())
+    return;
+
+  if (!RunSeek([this](MergeThread &m, CalculationThread &c, JobRunner &r){
+        return replay.SeekToTakeoff(m, c, r);
+      }))
+    ShowMessageBox(_("No takeoff found."), _("Replay"), MB_OK);
+}
+
+inline void
+ReplayControlWidget::OnRewindClicked() noexcept
+{
+  if (!replay.IsActive())
+    return;
+
+  if (!RunSeek([this](MergeThread &m, CalculationThread &c, JobRunner &r){
+        return replay.SeekBackward(std::chrono::minutes{10}, m, c, r);
+      }))
+    ShowMessageBox(_("Could not seek replay."), _("Replay"), MB_OK);
+}
+
+inline void
+ReplayControlWidget::OnFastForwardClicked() noexcept
+{
+  /* a jump, not the engine's fast forward, which plays the span at
+     high speed */
+  if (!replay.IsActive())
+    return;
+
   /* reaching the end of the recording succeeds, so only a rejected
      seek (demo mode, or no fix read yet) is reported */
-  if (!replay.SeekForward(std::chrono::minutes{10},
-                          *backend_components->merge_thread,
-                          *backend_components->calculation_thread, runner))
+  if (!RunSeek([this](MergeThread &m, CalculationThread &c, JobRunner &r){
+        return replay.SeekForward(std::chrono::minutes{10}, m, c, r);
+      }))
+    ShowMessageBox(_("Could not seek replay."), _("Replay"), MB_OK);
+}
+
+/**
+ * ">|": the rest of the file through the computers at once, so the
+ * whole flight lands in the trail and the statistics (barogram,
+ * distances, speeds); then it holds at the end.
+ */
+inline void
+ReplayControlWidget::OnEndClicked() noexcept
+{
+  if (!StartIfInactive())
+    return;
+
+  if (!RunSeek([this](MergeThread &m, CalculationThread &c, JobRunner &r){
+        return replay.SeekToEnd(m, c, r);
+      }))
+    ShowMessageBox(_("Could not seek replay."), _("Replay"), MB_OK);
+}
+
+inline void
+ReplayControlWidget::OnNextPhaseClicked(CirclingMode mode) noexcept
+{
+  if (!replay.IsActive()) {
+    ShowMessageBox(_("Replay is not active."), _("Replay"), MB_OK);
+    return;
+  }
+
+  if (!RunSeek([this, mode](MergeThread &m, CalculationThread &c,
+                            JobRunner &r){
+        return replay.SeekToNextFlightMode(mode, m, c, r);
+      }))
+    ShowMessageBox(mode == CirclingMode::CLIMB
+                   ? _("No further circling phase found.")
+                   : _("No further cruise phase found."),
+                   _("Replay"), MB_OK);
+}
+
+inline void
+ReplayControlWidget::OnSeekMinuteClicked() noexcept
+{
+  if (!StartIfInactive())
+    return;
+
+  const unsigned minutes =
+    static_cast<unsigned>(GetValueInteger(FLIGHT_MINUTES));
+
+  if (!RunSeek([this, minutes](MergeThread &m, CalculationThread &c,
+                               JobRunner &r){
+        return replay.SeekToFlightElapsedMinutes(minutes, m, c, r);
+      }))
     ShowMessageBox(_("Could not seek replay."), _("Replay"), MB_OK);
 }
 
@@ -179,92 +597,31 @@ ReplayControlWidget::EditReplayFile([[maybe_unused]] const char *caption,
   return false;
 }
 
-inline void
-ReplayControlWidget::OnSeekClicked() noexcept
-{
-  if (backend_components == nullptr ||
-      backend_components->merge_thread == nullptr ||
-      backend_components->calculation_thread == nullptr)
-    return;
-
-  if (!replay.IsActive()) {
-    ShowMessageBox(_("Replay is not active."), _("Replay"), MB_OK);
-    return;
-  }
-
-  const unsigned minutes =
-    static_cast<unsigned>(GetValueInteger(FLIGHT_MINUTES));
-
-  DialogJobRunner runner{UIGlobals::GetMainWindow(),
-                         UIGlobals::GetDialogLook(),
-                         _("Replay"), true};
-
-  if (!replay.SeekToFlightElapsedMinutes(
-        minutes, *backend_components->merge_thread,
-        *backend_components->calculation_thread, runner))
-    ShowMessageBox(_("Could not seek replay."), _("Replay"), MB_OK);
-}
-
-inline void
-ReplayControlWidget::OnSeekNextCirclingClicked() noexcept
-{
-  if (backend_components == nullptr ||
-      backend_components->merge_thread == nullptr ||
-      backend_components->calculation_thread == nullptr)
-    return;
-
-  if (!replay.IsActive()) {
-    ShowMessageBox(_("Replay is not active."), _("Replay"), MB_OK);
-    return;
-  }
-
-  DialogJobRunner runner{UIGlobals::GetMainWindow(),
-                         UIGlobals::GetDialogLook(),
-                         _("Replay"), true};
-
-  if (!replay.SeekToNextFlightMode(
-        CirclingMode::CLIMB, *backend_components->merge_thread,
-        *backend_components->calculation_thread, runner))
-    ShowMessageBox(_("No further circling phase found."), _("Replay"),
-                   MB_OK);
-}
-
-inline void
-ReplayControlWidget::OnSeekNextCruiseClicked() noexcept
-{
-  if (backend_components == nullptr ||
-      backend_components->merge_thread == nullptr ||
-      backend_components->calculation_thread == nullptr)
-    return;
-
-  if (!replay.IsActive()) {
-    ShowMessageBox(_("Replay is not active."), _("Replay"), MB_OK);
-    return;
-  }
-
-  DialogJobRunner runner{UIGlobals::GetMainWindow(),
-                         UIGlobals::GetDialogLook(),
-                         _("Replay"), true};
-
-  if (!replay.SeekToNextFlightMode(
-        CirclingMode::CRUISE, *backend_components->merge_thread,
-        *backend_components->calculation_thread, runner))
-    ShowMessageBox(_("No further cruise phase found."), _("Replay"),
-                   MB_OK);
-}
-
 void
 ShowReplayDialog(Replay &replay) noexcept
 {
   const DialogLook &look = UIGlobals::GetDialogLook();
-  ReplayControlWidget *widget = new ReplayControlWidget(replay, look);
-  WidgetDialog dialog(WidgetDialog::Auto{}, UIGlobals::GetMainWindow(),
-                      look, _("Replay"), widget);
-  widget->CreateButtons(dialog);
-  dialog.AddButton(_("Close"), mrOK);
 
-  /* Playback can stop at the end of the recording while this is open. */
-  UI::PeriodicTimer update_timer{[widget] { widget->UpdateButtons(); }};
-  update_timer.Schedule(std::chrono::milliseconds{250});
+  auto control = std::make_unique<ReplayControlWidget>(replay, look);
+  auto *panel =
+    new ButtonPanelWidget(std::move(control),
+                          ButtonPanelWidget::Alignment::BOTTOM);
+  ((ReplayControlWidget &)panel->GetWidget()).SetButtonPanel(*panel);
+
+  /* the tape deck above, the jumps below */
+  panel->SetBottomRowSplit(6);
+
+  WidgetDialog dialog(WidgetDialog::Auto{}, UIGlobals::GetMainWindow(),
+                      look, _("Replay"), panel);
+
+  /* "Hide" only closes the window - the replay keeps running */
+  dialog.AddButton(_("Hide"), mrOK);
+
+  /* "Cancel" ends the replay altogether */
+  dialog.AddButton(_("Cancel"), [&replay, &dialog](){
+    replay.Stop();
+    dialog.SetModalResult(mrCancel);
+  });
+
   dialog.ShowModal();
 }
