@@ -202,7 +202,7 @@ data=0
 event=Status all
 event=Mode default
 label=Status
-location=29
+location=30
 
 mode=QuickMenu
 type=key
@@ -210,7 +210,7 @@ data=0
 event=FileManager
 event=Mode default
 label=File Manager
-location=31
+location=32
 
 mode=QuickMenu
 type=key
@@ -220,11 +220,11 @@ event=StatusMessage Pilot event announced
 event=Logger note PEV
 event=PilotEvent
 label=Pilot Event Announce
-location=32
+location=33
 
 
-# The end of the list: XCSoar's buttons after its Quit (44) move up by
-# one, the audio menu follows (60-audio.xci, 46), then the power
+# The end of the list: XCSoar's buttons after its Quit (45) move up by
+# one, the audio menu follows (60-audio.xci, 48), then the power
 # buttons, and Quit is always the last one, so it is found in the
 # same corner of the list everywhere.  All of them open the power
 # dialog; the event names the button that has the focus there.
@@ -233,7 +233,7 @@ type=key
 data=0
 event=Mode weather
 label=Forecast\nControls
-location=44
+location=45
 
 # The download from Recorder 1 and 2 of the logger settings.
 mode=QuickMenu
@@ -242,7 +242,7 @@ data=0
 event=RecorderDownload 1
 event=Mode default
 label=Recorder 1\nDownload$(CheckRecorder1)
-location=33
+location=34
 
 mode=QuickMenu
 type=key
@@ -250,17 +250,16 @@ data=0
 event=RecorderDownload 2
 event=Mode default
 label=Recorder 2\nDownload$(CheckRecorder2)
-location=34
+location=35
 
-# The log book, at the place of the InfoBox arrange mode of XCSoar,
-# which this version does not have.
+# The log book, right after the InfoBox arrange mode of XCSoar.
 mode=QuickMenu
 type=key
 data=0
 event=Logbook
 event=Mode default
 label=Log book
-location=45
+location=47
 
 mode=QuickMenu
 type=key
@@ -268,7 +267,7 @@ data=0
 event=ArrangeInfoBoxes
 event=Mode default
 label=Arrange\nInfoBoxes
-location=45
+location=46
 
 mode=QuickMenu
 type=key
@@ -276,7 +275,7 @@ data=0
 event=Exit restart
 event=Mode default
 label=Restart
-location=47
+location=49
 
 # OpenVario only: the button for switching off after the flight.
 mode=QuickMenu
@@ -285,7 +284,7 @@ data=0
 event=Exit shutdown
 event=Mode default
 label=Exit
-location=48
+location=50
 
 mode=QuickMenu
 type=key
@@ -293,5 +292,5 @@ data=0
 event=Exit system
 event=Mode default
 label=Quit
-location=49
+location=51
 

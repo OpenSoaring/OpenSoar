@@ -58,7 +58,7 @@ mode=QuickMenu
 type=key
 data=0
 label=
-location=30
+location=31
 
 mode=QuickMenu
 type=key
@@ -77,7 +77,7 @@ type=key
 data=0
 event=Mode weather
 label=Forecast\nControls
-location=44
+location=45
 
 # The download from Recorder 1 and 2 of the logger settings, at the
 # places of the thermal assistant and the distance rings, which left
@@ -88,7 +88,7 @@ data=0
 event=RecorderDownload 1
 event=Mode default
 label=Recorder 1\nDownload$(CheckRecorder1)
-location=34
+location=35
 
 mode=QuickMenu
 type=key
@@ -96,17 +96,16 @@ data=0
 event=RecorderDownload 2
 event=Mode default
 label=Recorder 2\nDownload$(CheckRecorder2)
-location=42
+location=43
 
-# The log book, at the place of the InfoBox arrange mode of XCSoar,
-# which this version does not have.
+# The log book, right after the InfoBox arrange mode of XCSoar.
 mode=QuickMenu
 type=key
 data=0
 event=Logbook
 event=Mode default
 label=Log book
-location=45
+location=47
 
 mode=QuickMenu
 type=key
@@ -114,14 +113,14 @@ data=0
 event=ArrangeInfoBoxes
 event=Mode default
 label=Arrange\nInfoBoxes
-location=45
+location=46
 
 mode=QuickMenu
 type=key
 data=0
 event=FrequencyCard
 label=Frequency\nCard
-location=46
+location=48
 
 mode=QuickMenu
 type=key
@@ -129,4 +128,4 @@ data=0
 event=Exit system
 event=Mode default
 label=Quit
-location=47
+location=49
