@@ -446,10 +446,13 @@ $(RES_DIR)/values/strings.xml: android/res/values/strings.xml | $(RES_DIR)/value
 # Branded launcher background: the value is 8 hex digits (AARRGGBB)
 # without the leading "#" - see build/brand.mk.  "00000000" keeps the
 # transparent look the desktop icon has; day and night resource
-# variants get the same value.
+# variants get the same value.  The comments go, because they explain
+# XCSoar's colour; a comment on one line has to be removed by itself
+# first, because the range /<!--/,/-->/ only looks for its end on the
+# following lines and would otherwise delete the rest of the file.
 $(ANDROID_XML_RES_ICON_COPIES): $(RES_DIR)/%: android/res/% $(BRAND_CONFIG)
 	$(Q)-$(MKDIR) -p $(dir $@)
-	$(Q)sed -e '/<!--/,/-->/d' \
+	$(Q)sed -e '/<!--.*-->/d' -e '/<!--/,/-->/d' \
 		-e 's|\(<color name="ic_launcher_background">\)[^<]*|\1#$(BRAND_ANDROID_ICON_BACKGROUND)|' $< > $@
 
 # Convert resources to protobuf format with AAPT2 (build and unzip an apk)
