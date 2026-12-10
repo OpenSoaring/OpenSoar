@@ -1,6 +1,7 @@
 set(_SOURCES
         Audio/Settings.cpp
         Audio/Sound.cpp
+        Audio/SpokenVerticalSpeed.cpp
         Audio/VarioSettings.cpp
 )
 

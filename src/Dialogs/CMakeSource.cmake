@@ -23,6 +23,7 @@ set(_SOURCES
         Dialogs/Device/LX/NanoConfigWidget.cpp
         Dialogs/Device/LX/LXNAVVarioConfigWidget.cpp
         Dialogs/Device/ManageCAI302Dialog.cpp
+        Dialogs/Device/ManageACDDialog.cpp
         Dialogs/Device/ManageFlarmDialog.cpp
         Dialogs/Device/ManageLarusDialog.cpp
         Dialogs/Device/SteFly/ManageRemoteDialog.cpp
@@ -127,6 +128,8 @@ set(_SOURCES
         Dialogs/Settings/WindSettingsDialog.cpp
         Dialogs/Settings/WindSettingsPanel.cpp
         Dialogs/Settings/SoaringScoringDeviceSignIn.cpp
+        Dialogs/Settings/DeviceSignIn.cpp
+        Dialogs/Settings/WeGlideDeviceSignIn.cpp
 
         Dialogs/SimulatorPromptWindow.cpp
         Dialogs/PowerDialog.cpp
@@ -173,12 +176,14 @@ set(_SOURCES
 
         Dialogs/Waypoint/dlgWaypointDetails.cpp
         Dialogs/Waypoint/dlgWaypointEdit.cpp
+        Dialogs/Waypoint/dlgWaypointFilter.cpp
         Dialogs/Waypoint/Manager.cpp
         Dialogs/Waypoint/NearestWaypoint.cpp
         Dialogs/Waypoint/WaypointCommandsWidget.cpp
         Dialogs/Waypoint/WaypointInfoWidget.cpp
         Dialogs/Waypoint/WaypointList.cpp
         Dialogs/Weather/NOAADetails.cpp
+        Dialogs/Weather/WeGlideDialog.cpp
         Dialogs/Weather/NOAAList.cpp
         Dialogs/Weather/PCMetDialog.cpp
         Dialogs/Weather/RASPDialog.cpp

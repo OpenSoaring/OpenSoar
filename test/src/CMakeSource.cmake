@@ -124,8 +124,7 @@ set(TEST_LIST
   ${SRC_DIR}/TestAllocatedGrid.cpp
   ${SRC_DIR}/TestAngle.cpp
   ${SRC_DIR}/TestByteSizeFormatter.cpp
-  ${SRC_DIR}/TestCRC8.cpp
-  ${SRC_DIR}/TestCRC16.cpp
+  ${SRC_DIR}/TestCRC.cpp
   ${SRC_DIR}/TestCSVLine.cpp
   ${SRC_DIR}/TestPortName.cpp
   ${SRC_DIR}/TestClimbAvCalc.cpp
@@ -290,8 +289,7 @@ set(TEST_LIST
   ${SRC_DIR}/TestIGCParser.cpp
   ${SRC_DIR}/TestStrings.cpp
   ${SRC_DIR}/TestUTF8.cpp
-  ${SRC_DIR}/TestCRC16.cpp
-  ${SRC_DIR}/TestCRC8.cpp
+  ${SRC_DIR}/TestCRC.cpp
   ${SRC_DIR}/TestUnitsFormatter.cpp
   ${SRC_DIR}/TestGeoPointFormatter.cpp
   ${SRC_DIR}/TestHexColorFormatter.cpp
