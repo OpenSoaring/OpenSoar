@@ -1,11 +1,13 @@
 # OpenSoar News
 
-OpenSoar v7.46.26 is built on top of XCSoar 7.46, so it brings along
-everything that is new in XCSoar 7.46 (see `NEWS.txt`): the task as a
-QR code, free rain radar and satellite pictures, spoken FLARM alarms,
-the FLARM radio range, InfoBox layouts per page and much more.  The
-OpenSoar additions of 7.45.25 are carried over unchanged unless the
-list below says otherwise; several of them are part of XCSoar now.
+OpenSoar v7.47.27 is built on top of XCSoar 7.47, so it brings along
+everything that is new in XCSoar 7.47 (see `NEWS.txt`): signing in to
+WeGlide with a QR code and its Copilot layers on the map,
+SoaringScoring, live tracking with LiveTrack24 again, Open Glider
+Network traffic, the restore question for an unfinished flight, the
+waypoint type filter, seeking in a replay, the full-screen horizon and
+much more.  The OpenSoar additions of 7.46.26 are carried over unless
+the list below says otherwise; several of them are part of XCSoar now.
 
 OpenSoar is built ON TOP of XCSoar: every OpenSoar release is an
 XCSoar release plus a small, well-defined stack of OpenSoar
@@ -28,6 +30,149 @@ bookkeeping) lives in the old repository and is not repeated here -
 7.45.25 is the first release built with the rebase workflow.
 
 ---
+
+## OpenSoar 7.47.27 - not released yet
+
+Base: XCSoar 7.47 of 2026-12-06, the release (see `NEWS.txt`, the
+one of XCSoar 7.47, unchanged).  This list names what changed in
+OpenSoar since 7.46.26.2; the fixes of 7.46.26.1 and 7.46.26.2 are
+part of 7.47.27 as well, and everything listed for 7.46.26 and
+7.45.25 is still part of OpenSoar unless it is named here.
+
+* now part of XCSoar and therefore no longer OpenSoar items: the
+  instantaneous wind of an external sensor as a second arrow on the
+  map, the keys of the airspace warning banner, the symbols of the
+  on-screen keyboard, the keyboard layout of libinput and xkb on the
+  console, and the one pixel airspace outlines drawn as closed lines
+  on Android; settings no longer ask for a restart when the
+  configuration is closed, because XCSoar applies them at once (the
+  OpenVario switch "Touch screen", which still needs one, offers the
+  restart itself)
+* replay: the tape deck stays (|< start, T/O takeoff, << back and >>
+  forward 10 minutes, play/pause, >| the rest at once), but every jump
+  now sends the fixes on the way through the computers, so that the
+  trail, the statistics, the wind and the flight phases stay complete;
+  a long jump shows its progress and can be cancelled.  Below the deck
+  are jumps to the next thermal, to the next glide and to a flight
+  minute
+* replay: the option "Fast jumps" (on by default) searches the contest
+  only once per minute of the flight during a jump, which makes a jump
+  over a long flight several times faster; the contest is completed
+  after the jump
+* replay: the NMEA log lines carry the time, the slot letter and the
+  driver of their device, and an NMEA log is replayed device by device:
+  "Data sources" in the replay options lists the devices of the log,
+  which can be switched off and moved up or down while the replay runs
+* replay: when switched on in the replay options ("NMEA output"), the
+  replayed flight goes out on the ports with the driver "NMEA Out" - an
+  NMEA log line by line, an IGC file as position and barometric
+  altitude, a Larus sensor log as the sentences of a Larus, each with a
+  replay marker and with the original or the current time; meanwhile
+  the live data is not passed on to these ports
+* input: the STF switch of 7.44 is back - the keys S (speed to fly),
+  V (vario) and T (toggle) of the remote stick set the audio vario to
+  that mode and pass it to a Larus or FreeVario; XCSoar's text size
+  keys S and T move to D and U.  The switch also has a button again,
+  in the menu "Audio / MC" of the OpenVario and on the last
+  configuration page elsewhere, and that menu shows the MacCready value
+  again
+* devices: the hotplug of 7.44 is back - a serial port that is plugged
+  in is opened at once and one that is pulled out is closed at once,
+  instead of at the next periodic attempt up to a minute later; it also
+  works on the OpenVario and the Kobo, on Windows with the OpenGL
+  window, and for a SteFly Remote Stick or Rotary Panel plugged in
+  while the program runs
+* devices: the SteFly devices are asked for their info, settings and
+  layout when their manage dialog opens, and the device list looks for
+  new SteFly devices whenever it opens
+* devices: the port monitor has a "Send" button again, which writes a
+  typed NMEA sentence to the device, also to a FLARM
+* audio: one setting "Audio vario" chooses Off, Program or OpenVario
+  (variod); the program's own sound is the default, also on the
+  OpenVario, and never both play at once.  The vario volume goes in
+  steps of 3 dB, Android has a master volume in Setup > Audio, and
+  sensord's 99 m/s without sensors counts as no vario and mutes variod
+* audio: the quick menu opens an audio dialog with the master and the
+  vario volume as plain bars up to 100 percent, heard at once, each
+  with a mute button; a tap on a volume in Setup > Audio opens it too,
+  and it closes 10 seconds after the last change
+* flight: the session file is stored as grouped JSON and records the
+  takeoff with pilot and aircraft, so that a restart in the air keeps
+  the real takeoff and the restore question names it; a restored flight
+  ends once the aircraft is known to be on the ground
+* horizon: the tapes show the heading and the indicated airspeed, as
+  on an attitude indicator, with N, E, S and W on the heading tape; a
+  gear button on the horizon chooses what the tapes show.  The heading
+  says where it comes from - HDG from a compass, HDG* for the track
+  corrected for the wind, TRK* for the track alone - on the horizon and
+  in a new Heading InfoBox, which replaces OpenSoar's "True heading"
+* vario display page: its settings are behind a gear button on the
+  page itself instead of in the configuration and the menu
+* map: the airspace fill mode "Thin lines" always fills the airspaces
+  that warn or that the glider is inside, so that "Thin lines, fill
+  warnings" is no longer a separate entry; the flight mode icon keeps a
+  minimum physical size on dense screens
+* quick menu: XCSoar's new button "Traffic" has its place, and the log
+  book shows in the complete quick menu again (it was hidden behind
+  "Arrange InfoBoxes")
+* profiles: System > System shows the profile in use and opens the
+  profile list; the profiles are shown by their names without ".prf",
+  with the cursor on the profile in use
+* Android: a mouse wheel or a rotary encoder scrolls and zooms, and
+  sets the volume bars; a restart no longer crashes because of a
+  second audio vario player
+* look: the logo and its title are drawn sharp on narrow screens, the
+  white titles carry a light version number, and a page with arrows
+  turns to landscape only when the screen is clearly wider than high
+* fixes: the German texts of the base map choices are back
+
+## OpenSoar 7.46.26.2 - 2026-12-10
+
+A bugfix release on the base of 7.46.26.1, for pilots who stay on the
+7.46 line.  Base: XCSoar 7.46.1 of 2026-10-30, unchanged.
+
+* fixes: on Android the thin airspace borders and other one pixel
+  outlines are drawn complete again; they came out with gaps, and on a
+  SteFlyNav whole sections of a border were missing
+* fixes: airspace borders and topography lines stay sharp while the map
+  moves or turns; they are no longer drawn from a cached image that made
+  thin lines faint and dashed.  Only the OpenVario keeps that cache,
+  because it needs the speed
+* the "Thin lines" fill modes draw the outlines one pixel wide; on the
+  OpenVario, which still draws from the cache, as wide as a border width
+  of 1, so that they stay visible there
+* fixes: the airspace warning banner ("Inside: ..." with ACK, Ack Day,
+  Clearance and More) stays at the bottom edge of the screen on the
+  map, with the menu open and over a dialog; it no longer changes
+  places, and the InfoBoxes, the map and the menu buttons move up above
+  it while it is shown instead of being covered by it
+* fixes: the Becker AR62xx driver sends each frequency command
+  complete; a zero byte in a channel number or in the checksum cut it
+  short, and the radio ignored it while the program reported success
+* OpenVario: the configuration group "OpenVario" is back, for pilots
+  who look there for the settings of the device.  System (with a
+  button for the firmware upgrade) and Network are the pages of the
+  System and Setup groups; File Transfers holds the system backup and
+  restore, which leave System > OpenVario for it, and repeats the
+  transfers of Data Management.  Every button calls the same function
+  as elsewhere, no more the shell commands of the old menu
+* OpenVario: the switches of the services name their daemons,
+  "Sensors (sensord)" and "Vario data and sound (variod)", and are
+  check boxes; variod was called "Audio vario", but it also passes the
+  sensor data on to the program, so switching it off now asks first
+
+## OpenSoar 7.46.26.1 - 2026-11-06
+
+A bugfix release on the base of 7.46.26, for pilots who stay on the
+7.46 line.  Base: XCSoar 7.46.1 of 2026-10-30, which brings the fixes
+of the XCSoar 7.46 branch (see `NEWS.txt`, the one of XCSoar 7.46.1,
+unchanged); the OpenSoar additions of 7.46.26 are carried over
+unchanged.
+
+* fixes: on OpenGL (Windows, Android, OpenVario) the airspaces, the
+  topography and its labels no longer vanish from the map for a moment
+  now and then, which happened most often when zoomed out, in replay
+  and while panning or zooming
 
 ## OpenSoar 7.46.26 - 2026-10-30
 
@@ -68,21 +213,6 @@ release is the one of XCSoar 7.46, unchanged.
   together, and only if the data directory holds none yet
 * input: the key K steps back through the InfoBox layouts, the
   counterpart of L
-* input: the STF switch of 7.44 is back - the keys S (speed to fly),
-  V (vario) and T (toggle) of the remote stick set the audio vario to
-  that mode and pass it to a Larus or FreeVario; XCSoar's text size
-  keys S and T move to D and U
-* input: the STF switch also has a button again, in the menu "Audio /
-  MC" of the OpenVario and on the last configuration page elsewhere;
-  it names the mode it switches to
-* OpenVario: the menu "Audio / MC" shows the MacCready value again,
-  which the button had lost with the rebase
-* devices: the hotplug of 7.44 is back - a serial port that is plugged
-  in is opened at once and one that is pulled out is closed at once,
-  instead of at the next periodic attempt up to a minute later; it now
-  also works on the OpenVario and the Kobo (no libudev needed), on
-  Windows with the OpenGL window, and for a SteFly RemoteStick or
-  RotaryPanel plugged in while the program runs
 * devices: a Larus sensor box can be managed in the device list; the
   dialog shows the firmware version the box sends in $PLARF - thanks
   to Blaubart
@@ -234,9 +364,9 @@ already contains the OpenSoar fixes merged upstream in August 2026
     full core before and about 9 % now, so the zoom limit for the
     Mali-400 GPU is no longer needed and has been removed (the one for
     the PowerVR GE8300, a driver crash, stays)
-  - new airspace fill mode "Thin lines": outlines one pixel wide, and
-    only the airspaces that cause a warning or that the glider is
-    inside are filled; the altitude
+  - new airspace fill modes "Thin lines" (no fill, outlines one pixel
+    wide) and "Thin lines, fill warnings" (thin outlines, filled only
+    where a warning applies or the glider is inside); the altitude
     labels are drawn only up to 100 km screen width, where they can
     still be read
   - a tap on the final glide bar opens the flight setup, which starts
@@ -310,8 +440,9 @@ already contains the OpenSoar fixes merged upstream in August 2026
   mode icon and GPS state known from the map.  All four views
   (centre, top row, bottom row, right margin) are configurable per
   flight state - circling and straight flight separately, stored in
-  the profile - through the gear button in the upper right corner of
-  the page itself; the choices match the original's view lists
+  the profile - under Config > Look > Vario Display, also reachable
+  through the quick menu button "Vario Display" and by a tap on the
+  page itself; the choices match the original's view lists
   (arrows, thermal assistants, and eighteen info line values from
   average climb to UTC time).  The design follows
   the display of the Larus frontend project
