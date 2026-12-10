@@ -4,6 +4,7 @@ set(_SOURCES
         Form/CharacterButton.cpp
         Form/CheckBox.cpp
         Form/Control.cpp
+        Form/TextEntryBuffer.cpp
         Form/DataField/Angle.cpp
         Form/DataField/Base.cpp
         Form/DataField/Boolean.cpp

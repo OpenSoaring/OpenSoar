@@ -8,6 +8,9 @@ set(_SOURCES
         ListTasks.cpp
 
         Error.cpp
+        Account.cpp
+        Authorization.cpp
+        Tiles.cpp
 )
 
 set(SCRIPT_FILES

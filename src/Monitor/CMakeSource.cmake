@@ -6,6 +6,7 @@ set(_SOURCES
         Monitor/TaskAdvanceMonitor.cpp
         Monitor/TaskConstraintsMonitor.cpp
         Monitor/TrafficMonitor.cpp
+        Monitor/ClimbRateMonitor.cpp
         Monitor/WindMonitor.cpp
 )
 

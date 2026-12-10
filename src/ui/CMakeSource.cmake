@@ -78,9 +78,7 @@ if(TARGET_IS_ANDROID)  ## ${TARGET} STREQUAL ANDROID)
         ${DISPLAY_SRC_DIR}/display/egl/Display.cpp
         ${DISPLAY_SRC_DIR}/egl/ConfigChooser.cpp
         ${CANVAS_SRC_DIR}/egl/TopCanvas.cpp
-        ${WINDOW_SRC_DIR}/android/Window.cpp
         ${WINDOW_SRC_DIR}/android/TopWindow.cpp
-        ${WINDOW_SRC_DIR}/android/SingleWindow.cpp
         ${CANVAS_SRC_DIR}/android/Bitmap.cpp
         ${CANVAS_SRC_DIR}/android/Font.cpp
     )
@@ -160,7 +158,6 @@ if (ENABLE_SDL)
         ${CANVAS_SRC_DIR}/custom/Bitmap.cpp
         ${CANVAS_SRC_DIR}/custom/ResourceBitmap.cpp
         ${CANVAS_SRC_DIR}/sdl/TopCanvas.cpp
-        ${WINDOW_SRC_DIR}/sdl/Window.cpp
         ${WINDOW_SRC_DIR}/sdl/TopWindow.cpp
         ${WINDOW_SRC_DIR}/sdl/SingleWindow.cpp
     )
@@ -186,8 +183,6 @@ elseif (EGL AND NOT TARGET_IS_ANDROID)
         ${DISPLAY_SRC_DIR}/egl/ConfigChooser.cpp
         ${DISPLAY_SRC_DIR}/egl/Display.cpp
         ${WINDOW_SRC_DIR}/poll/TopWindow.cpp
-        ${WINDOW_SRC_DIR}/fb/Window.cpp
-        ${WINDOW_SRC_DIR}/fb/SingleWindow.cpp
     )
 elseif (GLX)
     list(APPEND SCREEN_SOURCES       
@@ -197,8 +192,6 @@ elseif (GLX)
         ${CANVAS_SRC_DIR}/custom/Bitmap.cpp
         ${CANVAS_SRC_DIR}/custom/ResourceBitmap.cpp
         ${WINDOW_SRC_DIR}/poll/TopWindow.cpp
-        ${WINDOW_SRC_DIR}/fb/Window.cpp
-        ${WINDOW_SRC_DIR}/fb/SingleWindow.cpp
     )
 elseif (VFB)
     list(APPEND SCREEN_SOURCES       
@@ -209,8 +202,6 @@ elseif (VFB)
         ${CANVAS_SRC_DIR}/custom/ResourceBitmap.cpp
         ${CANVAS_SRC_DIR}/fb/TopCanvas.cpp
         ${WINDOW_SRC_DIR}/poll/TopWindow.cpp
-        ${WINDOW_SRC_DIR}/fb/Window.cpp
-        ${WINDOW_SRC_DIR}/fb/SingleWindow.cpp
     )
     set(FB_CPPFLAGS -DUSE_VFB)
 elseif (USE_FB)
@@ -224,8 +215,6 @@ elseif (USE_FB)
         ${WINDOW_SRC_DIR}/poll/TopWindow.cpp
         ${WINDOW_SRC_DIR}/fb/TopWindow.cpp
         ${CANVAS_SRC_DIR}/fb/TopCanvas.cpp
-        ${WINDOW_SRC_DIR}/fb/Window.cpp
-        ${WINDOW_SRC_DIR}/fb/SingleWindow.cpp
     )
     set(FB_CPPFLAGS -DUSE_FB)
 # Windows builds always use SDL/OpenGL (ENABLE_SDL above); the GDI

@@ -53,6 +53,7 @@ list(APPEND _SOURCES
         Weather/MapOverlay/TimePicker.cpp
         Weather/MapOverlay/WeatherSetupDialog.cpp
         Weather/MapOverlay/XcthermControlsModel.cpp
+        Weather/MapOverlay/WeGlideControlsModel.cpp
         Weather/Rasp/ColorMap.cpp
         Weather/Rasp/DownloadGlue.cpp
         Weather/Rasp/FieldControls.cpp
@@ -78,6 +79,9 @@ if(HAVE_SKYSIGHT)
         Weather/SkySight/SkySightClient.cpp
         Weather/SkySight/SkySightFileDecoder.cpp
         Weather/SkySight/SkySightRequest.cpp
+        Weather/SkySight/ContourOverlay.cpp
+        Weather/SkySight/ContourRaster.cpp
+        Weather/SkySight/FieldImage.cpp
   )
 endif(HAVE_SKYSIGHT)
 if(ENABLE_OPENGL)  # EDL overlay needs OpenGL (see Weather/Features.hpp)
@@ -100,5 +104,7 @@ if(ENABLE_OPENGL)  # EDL overlay needs OpenGL (see Weather/Features.hpp)
          Weather/EUMETView/SatelliteData.cpp
          Weather/EUMETView/Enhance.cpp
          Weather/EUMETView/SatellitePageOverlay.cpp
+         Weather/WeGlide/DeclaredStartup.cpp
+         Weather/WeGlide/PageOverlay.cpp
   )
 endif(ENABLE_OPENGL)

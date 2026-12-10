@@ -20,6 +20,7 @@ set(BASIC_SOURCES
     ${SRC}/HorizonWidget.cpp
     ${SRC}/Interface.cpp
     ${SRC}/LocalPath.cpp
+    ${SRC}/DeviceFile.cpp
     ${SRC}/MainWindow.cpp
     ${SRC}/ProcessTimer.cpp
     ${SRC}/VarioSound.cpp

@@ -2,6 +2,8 @@ set(_SOURCES
         Tracking/LiveTrack24/SessionID.cpp
         Tracking/LiveTrack24/Glue.cpp
         Tracking/LiveTrack24/Client.cpp
+        Tracking/LiveTrack24/AppKey.cpp
+        Tracking/LiveTrack24/Protocol.cpp
 
         Tracking/SkyLines/Assemble.cpp
         Tracking/SkyLines/Client.cpp
