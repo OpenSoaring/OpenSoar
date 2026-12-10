@@ -154,6 +154,12 @@ if wanted ANDROID || wanted ANDROID64 || wanted ANDROID32 ||
   # a fresh run must not pick up yesterday's packages
   rm -rf output/ANDROID/opt
   rm -f "$APK"
+  # nor the resources of another branch: aapt2 compiles everything in
+  # output/ANDROID/noarch/res, and make never removes a file there whose
+  # source the checked out branch does not have, so the launcher
+  # shortcuts of a 7.47 build would end up in a 7.46 package (and fail
+  # to link there for want of their colour)
+  if [ "$COMPLETE" == "y" ]; then rm -rf output/ANDROID/noarch; fi
 fi
 
 if wanted ANDROID64; then
