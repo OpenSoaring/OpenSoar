@@ -3,36 +3,6 @@
 
 #include "PortName.hpp"
 
-unsigned
-ParseComPortNumber(std::string_view name) noexcept
-{
-  if (name.starts_with("\\\\.\\"))
-    name.remove_prefix(4);
-
-  if (name.size() < 4 ||
-      (name[0] != 'C' && name[0] != 'c') ||
-      (name[1] != 'O' && name[1] != 'o') ||
-      (name[2] != 'M' && name[2] != 'm'))
-    return 0;
-
-  name.remove_prefix(3);
-  if (name.ends_with(':'))
-    name.remove_suffix(1);
-
-  if (name.empty() || name.size() > 4)
-    return 0;
-
-  unsigned number = 0;
-  for (char ch : name) {
-    if (ch < '0' || ch > '9')
-      return 0;
-
-    number = number * 10 + unsigned(ch - '0');
-  }
-
-  return number;
-}
-
 bool
 ParseTtyUevent(std::string_view message, bool &added,
                std::string &device) noexcept

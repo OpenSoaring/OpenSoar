@@ -3,18 +3,10 @@
 
 #pragma once
 
+#include "ComPortName.hpp" // IWYU pragma: export
+
 #include <string>
 #include <string_view>
-
-/**
- * The number of a Windows serial port, whatever spelling the name
- * has: "COM3", "COM3:" or "\\.\COM3".
- *
- * @return 0 if the name is not a COM port
- */
-[[gnu::pure]]
-unsigned
-ParseComPortNumber(std::string_view name) noexcept;
 
 /**
  * Read one message of the Linux kernel about a device (a "uevent", as
