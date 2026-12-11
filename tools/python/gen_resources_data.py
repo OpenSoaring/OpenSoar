@@ -222,7 +222,19 @@ def make_graphic(t: Tools, name: str) -> str:
         return out
 
     if name.startswith("gesture_"):
-        svg = os.path.join(t.src, "doc", "manual", "figures", name + ".svg")
+        # Since XCSoar 7.47 the gesture icons are no longer files of the
+        # manual: tools/GenerateGestureSvg.py draws each one from the
+        # stroke sequence in its name, as build/resource.mk does it.
+        script = os.path.join(t.src, "tools", "GenerateGestureSvg.py")
+        svg = os.path.join(t.data, "graphics2", name + ".svg")
+        if not newer(svg, script):
+            os.makedirs(os.path.dirname(svg), exist_ok=True)
+            tmp = atomic_out(svg)
+            with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+                subprocess.run([sys.executable, script,
+                                name.removeprefix("gesture_")],
+                               stdout=f, check=True)
+            os.replace(tmp, svg)
         if not newer(out, svg):
             t.svg_to_png(svg, out, width=82, height=82)
         return out

@@ -283,7 +283,7 @@ if (ENABLE_SDL OR NOT WIN32)
         ${_DATA_INPUT}/graphics/*.svg
         ${_DATA_INPUT}/bitmaps/*.bmp
         ${_DATA_INPUT}/sound/*.wav
-        ${PROJECTGROUP_SOURCE_DIR}/doc/manual/figures/gesture_*.svg)
+        ${PROJECTGROUP_SOURCE_DIR}/tools/GenerateGestureSvg.py)
     set(RESOURCES_C ${OUTPUT_FOLDER}/Data/resources.c)
     add_custom_command(OUTPUT ${RESOURCES_C} ${_INCLUDE_OUTPUT}/resource_data.h
         COMMENT "Create resources.c / resource_data.h (PNG + raw sounds)"
