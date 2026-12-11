@@ -11,8 +11,8 @@ er kein Add-on mehr und wird aus dieser Liste ENTFERNT.  Punkte mit
 `[upstream PR]` sind bereits bei XCSoar eingereicht und werden die
 Liste voraussichtlich verlassen.
 
-Diese Fassung der Liste gehört zu OpenSoar 7.46.26, das auf XCSoar
-7.46 aufbaut.
+Diese Fassung der Liste gehört zu OpenSoar 7.47.27, das auf XCSoar
+7.47 aufbaut.
 
 ## Zusätzliche Treiber
 
@@ -27,7 +27,9 @@ Diese Fassung der Liste gehört zu OpenSoar 7.46.26, das auf XCSoar
 ## Branding und Bedienoberfläche
 
 * OpenSoar-Name, -Logos und -Icons; der Startbildschirm zeigt die
-  vollständige Versionsnummer deutlich an
+  vollständige Versionsnummer deutlich an, das Logo wird auch auf
+  schmalen Bildschirmen scharf gezeichnet, und die weißen Titel tragen
+  eine helle Versionsnummer
 * Testversionen (vX.Y.Z.tN) bauen die rote "Testing"-Variante
   inklusive roter Programm-Icons - eine Testinstallation ist auf
   einen Blick erkennbar; Releases sind grün
@@ -106,10 +108,12 @@ Diese Fassung der Liste gehört zu OpenSoar 7.46.26, das auf XCSoar
   geprüft, der Fortschritt wird angezeigt; auch Sticks ohne
   Partitionstabelle werden gefunden.  Dazu wiederholt die Seite
   Flug-Export, Daten-Import und Sicherungs-Manager der Datenverwaltung
-* eine am Gerät angeschlossene Tastatur schreibt Kleinbuchstaben und
-  alle Sonderzeichen im Layout aus XKB_DEFAULT_LAYOUT `[upstream PR]`
 * eigene Tasten-, Menü- und Gestenbelegung für das OpenVario, in
-  Eingabedateien nach Themen
+  Eingabedateien nach Themen; das Menü "Audio / MC" trägt den
+  STF-Schalter und den MacCready-Wert
+* immer nur ein Vario-Ton, vom Programm oder von variod (siehe
+  Audio); die 99 m/s, die sensord ohne Sensoren meldet, gelten als
+  kein Vario und schalten variod stumm
 
 ## Karte
 
@@ -124,13 +128,13 @@ Diese Fassung der Liste gehört zu OpenSoar 7.46.26, das auf XCSoar
   zwischengespeicherten Ebenen und werden nur neu gezeichnet, wenn
   sich die Ansicht ändert - viel schneller bei großen Maßstäben,
   wodurch die Zoom-Grenze für die Mali-400-GPU überflüssig wurde
-* Luftraum-Füllmodi "Dünne Linien" und "Dünne Linien, Warnungen
-  füllen"
+* der Luftraum-Füllmodus "Dünne Linien": Umrisse ein Pixel breit (auf
+  dem OpenVario etwas breiter), gefüllt werden die Lufträume, die
+  warnen oder in denen sich das Flugzeug befindet
 * ein Tipp auf den Endanflugbalken öffnet die Flugeinstellungen, die
   mit dem MacCready-Wert beginnen
 * Wetter- und Kartenüberlagerungen nehmen ihre Kachelstufe von der
-  Karte; die Flugmodus- und GPS-Symbole behalten eine physische
-  Mindestgröße
+  Karte; das Flugmodus-Symbol behält eine physische Mindestgröße
 
 ## Gleitrechner
 
@@ -148,9 +152,17 @@ Diese Fassung der Liste gehört zu OpenSoar 7.46.26, das auf XCSoar
   im Flug und nach der Landung, die Start und Landung folgt; so viele
   Spalten wie passen, jede Schaltfläche an ihrem Platz; die
   Kartenanzeige-Schalter im Dialog "Kartenanzeige"
+* der STF-Schalter: die Tasten S (Sollfahrt), V (Vario) und T
+  (Umschalten) des Steuerknüppels setzen das Audio-Vario in diesen
+  Modus und geben ihn an ein Larus oder FreeVario weiter; XCSoars
+  Tasten S und T für die Textgröße sind in OpenSoar D und U; der
+  Schalter hat auch eine Schaltfläche im Menü
+* das Schnellmenü enthält das Flugbuch und öffnet den Audio-Dialog
 * das Analysis-Event nimmt einen Seitennamen; die Taste K blättert
   rückwärts durch die InfoBox-Layouts; mit -touchscreen bleibt der
   Mauszeiger auf Desktops sichtbar
+* Android: ein Mausrad oder ein Drehgeber scrollt und zoomt und
+  stellt die Lautstärkebalken
 
 ## Flugbuch
 
@@ -162,23 +174,65 @@ Diese Fassung der Liste gehört zu OpenSoar 7.46.26, das auf XCSoar
   Vorrang haben, exportierbar auf einen USB-Stick; IGC-Dateien landen
   im Ordner "igc"
 
+## Flugsitzung
+
+* die Sitzungsdatei wird als gegliedertes JSON gespeichert und hält
+  den Start mit Pilot und Flugzeug fest, so dass ein Neustart in der
+  Luft den echten Start behält und die Wiederherstellungsfrage ihn
+  nennt; ein wiederhergestellter Flug endet, sobald das Flugzeug
+  sicher am Boden ist
+
 ## Vario-Seite
 
 * ein großes rundes Vario als eigene Seite, nach dem Display des
-  Larus-Frontend-Projekts, mit Ansichten je Flugzustand einstellbar
-  `[upstream PR geplant]`
+  Larus-Frontend-Projekts, mit Ansichten je Flugzustand, einstellbar
+  hinter einem Zahnrad auf der Seite selbst; sie nimmt bevorzugt den
+  Live-Wind eines Sensors wie Larus oder Anemoi `[upstream PR geplant]`
 
-## Momentanwind
+## Horizont
 
-* der Live-Wind von Sensoren wie Larus und Anemoi erscheint auf der
-  Karte als zweiter Pfeil neben dem Mittelwert und wird von der
-  Vario-Seite verwendet
+* die Skalen des Vollbild-Horizonts zeigen das Heading mit N, O, S und
+  W und die angezeigte Fahrt, wie bei einem Fluglageanzeiger; ein
+  Zahnrad wählt, was die Skalen zeigen.  Das Heading sagt, woher es
+  kommt - HDG von einem Kompass, HDG* für den um den Wind korrigierten
+  Kurs über Grund, TRK* für den Kurs über Grund allein - auf dem
+  Horizont und in der InfoBox Heading `[upstream PR]`
+
+## Audio
+
+* eine Einstellung "Audio-Vario" wählt Aus, Programm oder OpenVario
+  (variod); der eigene Ton des Programms ist die Vorgabe, auch auf dem
+  OpenVario, und nie spielen beide zugleich
+* die Vario-Lautstärke geht in Schritten von 3 dB; Android hat eine
+  Gesamtlautstärke unter Setup > Audio
+* ein Audio-Dialog mit Gesamt- und Vario-Lautstärke als einfache
+  Balken bis 100 Prozent, sofort hörbar, jeweils mit Stumm-Taste; er
+  öffnet sich aus dem Schnellmenü und mit einem Tipp auf eine
+  Lautstärke unter Setup > Audio
 
 ## Wiedergabe
 
-* LRSX-Sensorlogs werden direkt abgespielt; der Wiedergabe-Dialog ist
-  ein Kassettendeck mit Sprüngen vor und zurück, zum Start und ans
-  Ende
+* der Wiedergabe-Dialog ist ein Kassettendeck auf XCSoars
+  Sprung-Engine: |< Anfang, T/O Start, << 10 Minuten zurück und >> 10
+  Minuten vor, Wiedergabe/Pause, >| der Rest auf einmal, darunter die
+  Sprünge zur nächsten Thermik, zum nächsten Gleitflug und zu einer
+  Flugminute; jeder Sprung schickt die Positionen auf dem Weg durch die
+  Rechner, so dass Spur, Statistik, Wind und Flugphasen vollständig
+  bleiben
+* "Schnelle Sprünge" (Vorgabe an) sucht den Wettbewerb während eines
+  Sprungs nur einmal pro Flugminute
+* LRSX-Sensorlogs werden direkt abgespielt, die Winde werden aus den
+  Rohdaten geschätzt
+* NMEA-Logzeilen tragen die Zeit, den Slot-Buchstaben und den Treiber
+  ihres Geräts; ein NMEA-Log wird Gerät für Gerät wiedergegeben, und
+  "Datenquellen" in den Wiedergabe-Optionen schaltet Geräte ab oder
+  verschiebt sie, während die Wiedergabe läuft
+* "NMEA-Ausgabe" in den Wiedergabe-Optionen schickt den
+  wiedergegebenen Flug an die Ports mit dem Treiber "NMEA Out" - ein
+  NMEA-Log Zeile für Zeile, eine IGC-Datei als Position und
+  barometrische Höhe, ein Larus-Sensorlog als die Sätze eines Larus -
+  mit einer Wiedergabe-Markierung; solange werden die Live-Daten nicht
+  an diese Ports weitergegeben
 
 ## InfoBoxen
 
@@ -200,12 +254,22 @@ Diese Fassung der Liste gehört zu OpenSoar 7.46.26, das auf XCSoar
   Systemeinstellungen
 * eine Larus-Sensorbox lässt sich in der Geräteliste verwalten: der
   Dialog zeigt die Firmware-Version, die die Box gemeldet hat ($PLARF)
+* die SteFly-Geräte werden beim Öffnen ihres Manage-Dialogs nach Info,
+  Einstellungen und Tastenbelegung gefragt; die Geräteliste sucht bei
+  jedem Öffnen nach neuen SteFly-Geräten
+* der Port-Monitor hat eine Schaltfläche "Senden", die einen
+  eingetippten NMEA-Satz an das Gerät schreibt
+* serielle Ports unter Windows werden mit dem beschriftet, was
+  dahinter steckt, heißen "COMn" und werden über ihren Gerätepfad
+  geöffnet, so dass auch Ports ab COM10 funktionieren
+* die Systemuhr wird auch bei eingeschalteter Zeitsynchronisierung
+  vom GPS gestellt und ebenso in die Echtzeituhr geschrieben
 
 ## Dialoge
 
 * Fortschrittsbalken zeigen ihren Text und die Prozentzahl im Balken
-* die Bildschirmtastatur hat eine Sonderzeichen-Seite für alle
-  druckbaren ASCII-Zeichen `[upstream PR]`
+* die Profile erscheinen mit ihrem Namen ohne ".prf", der Cursor steht
+  auf dem verwendeten Profil
 * schreibgeschützte Felder öffnen ihren vollen Inhalt nur dort, wo
   das Feld ihn abschneidet; eine neue Sprache, die
   Display-Ausrichtung, die Helligkeit und der Schalter Testversionen
@@ -256,7 +320,13 @@ auslässt, der wiederholte serielle Schreibversuch unter Windows, der
 Filter der Download-Auswahl nach Land und Text und die SDL-Timer, die
 bei ständig eintreffenden Ereignissen stehen blieben.  Die
 Eingabe-Events InfoBoxGeometry, DarkMode und TextSize stammen
-ebenfalls aus XCSoar 7.46.  Der frühere CUPX-Workaround wurde
+ebenfalls aus XCSoar 7.46.  XCSoar 7.47 hat übernommen: den
+Momentanwind eines externen Sensors als zweiten Pfeil auf der Karte,
+das Luftraum-Warnband am unteren Rand und seine Tasten, die
+Sonderzeichen der Bildschirmtastatur, das Tastaturlayout von libinput
+und xkb auf der Konsole, die ein Pixel breiten Luftraum-Umrisse als
+geschlossene Linien unter Android und die Einstellungen, die beim
+Schließen der Konfiguration ohne Neustart wirken.  Der frühere CUPX-Workaround wurde
 hinfällig, als upstream das Grundproblem zentral behob.
 
 ## Build- und Release-Infrastruktur
