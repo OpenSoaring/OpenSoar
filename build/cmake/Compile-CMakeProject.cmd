@@ -2,7 +2,7 @@
 setlocal
 cd /D %~dp0../..
 
-::  Compile-OpenSoar.cmd  [toolchain]  [steps]
+::  Compile-CMakeProject.cmd  [toolchain]  [steps]
 ::
 ::  toolchain   msvc2022, msvc2026      Visual Studio (OpenGL via ANGLE + SDL2)
 ::              msvc2026-OV            same, with the OpenVario menus - own
@@ -19,9 +19,9 @@ cd /D %~dp0../..
 ::                8  run
 ::              so 1 = configure only, 3 = configure and build, 15 = everything
 ::
-::  Examples:   Compile-OpenSoar.cmd
-::              Compile-OpenSoar.cmd msvc2026 1
-::              Compile-OpenSoar.cmd msvc2026-OV 3
+::  Examples:   Compile-CMakeProject.cmd
+::              Compile-CMakeProject.cmd msvc2026 1
+::              Compile-CMakeProject.cmd msvc2026-OV 3
 
 if /I "%~1" == "-h"     goto :usage
 if /I "%~1" == "--help" goto :usage
@@ -51,7 +51,7 @@ echo =====================  Finish ====================================
 exit /b 1
 
 :usage
-echo Compile-OpenSoar.cmd [toolchain] [steps]
+echo Compile-CMakeProject.cmd [toolchain] [steps]
 echo    toolchain: msvc2026 (default), msvc2026-OV, msvc2022, mgw122, clang15
 echo    steps:     1 configure, 2 build, 4 install, 8 run - add them up (15 = all)
 exit /b 0

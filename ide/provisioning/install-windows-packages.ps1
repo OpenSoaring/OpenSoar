@@ -217,8 +217,7 @@ foreach ($section in $Sections) {
 if (-not $Check) {
   Write-Host ''
   Write-Step 'done - open a NEW terminal so PATH/env changes are picked up, then:'
-  Write-Host '  cd <repo> && build\cmake\Compile-OpenSoar.cmd msvc2026 1    (configure only)'
-  Write-Host '  cd <repo> && build\cmake\Compile-OpenSoar.cmd msvc2026      (build the fork)'
-Write-Host '  cd <repo> && build\cmake\Compile-XCSoar.cmd msvc2026        (upstream comparison build)'
+  Write-Host '  cd <repo> && build\cmake\Compile-CMakeProject.cmd msvc2026 1    (configure only)'
+  Write-Host '  cd <repo> && build\cmake\Compile-CMakeProject.cmd msvc2026      (build the fork)'
   Write-Host '  the first configure builds the third-party libraries into link_libs (takes a while)'
 }
