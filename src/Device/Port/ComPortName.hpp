@@ -14,7 +14,11 @@
  * SerialPort::Open()).  Older versions and XCSoar wrote "COMn:" (a
  * leftover of Windows CE) for COM1 to COM9 and "\\.\COMn" from COM10
  * on, and those spellings are still found in existing device settings,
- * so all three are understood here.
+ * so all three are understood here, in upper or lower case.
+ *
+ * This is the only definition; PortName.hpp includes it for the hotplug
+ * code.  A second, out-of-line definition with the same signature broke
+ * the one definition rule and left the linker to pick one of the two.
  */
 [[gnu::pure]]
 constexpr unsigned
@@ -23,7 +27,11 @@ ParseComPortNumber(std::string_view name) noexcept
   if (name.starts_with("\\\\.\\"))
     name.remove_prefix(4);
 
-  if (!name.starts_with("COM"))
+  /* Windows does not tell upper from lower case in a device name */
+  if (name.size() < 3 ||
+      (name[0] != 'C' && name[0] != 'c') ||
+      (name[1] != 'O' && name[1] != 'o') ||
+      (name[2] != 'M' && name[2] != 'm'))
     return 0;
   name.remove_prefix(3);
 
