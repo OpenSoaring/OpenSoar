@@ -1,6 +1,7 @@
 set(_SOURCES
         AircraftCache.cpp
         AircraftList.cpp
+        FlightData.cpp
         UploadFlight.cpp
         UploadIGCFile.cpp
 
