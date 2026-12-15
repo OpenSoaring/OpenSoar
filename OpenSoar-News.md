@@ -85,6 +85,15 @@ part of 7.47.27 as well, and everything listed for 7.46.26 and
 * devices: the SteFly devices are asked for their info, settings and
   layout when their manage dialog opens, and the device list looks for
   new SteFly devices whenever it opens
+* devices: a SteFly RemoteStick or RotaryPanel with firmware 4.5.0 is
+  told the system it is attached to (Android, Windows, macOS, Linux
+  with its desktop, or a Linux console such as the OpenVario and the
+  Kobo), so that its system keys send the key combinations of that
+  system; the manage dialog shows the system.  Where the system has no
+  combination for a key, the device reports the key on its serial line
+  and OpenSoar acts on it: POWER-MENU opens the power dialog, and the
+  event files can bind STEFLY_APP_SWITCH, STEFLY_APP_HIDE and
+  STEFLY_POWER_MENU ("type=ne")
 * devices: the port monitor has a "Send" button again, which writes a
   typed NMEA sentence to the device, also to a FLARM
 * audio: one setting "Audio vario" chooses Off, Program or OpenVario

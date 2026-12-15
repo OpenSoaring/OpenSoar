@@ -204,6 +204,7 @@ list(APPEND _SOURCES
         # (encoder panel). Both inherit from SteFlyDevice
         # (CommonDevice.hpp), which in turn inherits from ManagedDevice.
         Device/Driver/SteFly/CommonDevice.cpp
+        Device/Driver/SteFly/Host.cpp
         Device/Driver/SteFly/RemoteStick.cpp
         Device/Driver/SteFly/RotaryPanel.cpp
         Device/Driver/SteFly/Register.cpp

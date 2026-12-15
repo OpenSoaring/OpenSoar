@@ -46,3 +46,12 @@ mode=default
 type=key
 data=D
 event=TextSize down
+
+# The POWER-MENU key of a SteFly RemoteStick or RotaryPanel (firmware
+# 4.5.0 and later) where the system has no key combination for it, as
+# on the OpenVario, the Kobo and some Linux desktops: the device reports
+# the key on its serial line, and it opens the power dialog like X.
+mode=default
+type=ne
+data=STEFLY_POWER_MENU
+event=Exit shutdown

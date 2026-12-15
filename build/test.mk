@@ -174,7 +174,8 @@ TEST_NAMES += \
 	TestProfile \
 	TestSession \
 	TestDriver \
-	TestAR62xx
+	TestAR62xx \
+	TestSteFlyHost
 endif
 
 ifeq ($(HAVE_WIN32),n)
@@ -1673,6 +1674,13 @@ TEST_AR62XX_SOURCES = \
 	$(TEST_SRC_DIR)/TestAR62xx.cpp
 TEST_AR62XX_DEPENDS = OPERATION THREAD UTIL TIME
 $(eval $(call link-program,TestAR62xx,TEST_AR62XX))
+
+TEST_STEFLY_HOST_SOURCES = \
+	$(SRC)/Device/Driver/SteFly/Host.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestSteFlyHost.cpp
+TEST_STEFLY_HOST_DEPENDS = UTIL
+$(eval $(call link-program,TestSteFlyHost,TEST_STEFLY_HOST))
 
 TEST_WAY_POINT_FILE_SOURCES = \
 	$(SRC)/Waypoint/CupWriter.cpp \
