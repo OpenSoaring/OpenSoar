@@ -235,7 +235,9 @@ print "};\n";
 print "static constexpr struct flat_event_map default_n2event[] = {\n";
 foreach my $k (@nmea) {
     my ($mode, $key, $event) = @$k;
-    print "  { $mode, $key, $event },\n";
+    # the event files name an NMEA event without its prefix, as
+    # InputEvents::findNE() does when it reads them at run time
+    print "  { $mode, NE_$key, $event },\n";
 }
 print "  { 0, 0, 0 },\n";
 print "};\n";
