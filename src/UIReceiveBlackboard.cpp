@@ -16,6 +16,11 @@
 #include "FlarmProgressOverlay.hpp"
 #include "util/StaticString.hxx"
 
+#ifdef HAVE_REMOTE_STICK
+#include "Device/Driver/SteFly/Host.hpp"
+#include "Input/InputQueue.hpp"
+#endif
+
 #if defined(__linux__) && defined(USE_POLL_EVENT) && !defined(KOBO)
 #include "lib/dbus/Connection.hxx"
 #include "lib/dbus/TimeDate.hxx"
@@ -135,12 +140,44 @@ ApplySpeedCommandDisplay() noexcept
   return true;
 }
 
+#ifdef HAVE_REMOTE_STICK
+
+/**
+ * Turn the system keys of a SteFly device, which the driver noted in
+ * the thread of its port, into input events of the main thread.  The
+ * event files decide what they do ("type=ne", "STEFLY_POWER_MENU").
+ */
+static void
+ApplySteFlySystemKeys() noexcept
+{
+  using SteFly::SystemKey;
+  static constexpr struct {
+    SystemKey key;
+    unsigned event;
+  } events[] = {
+    { SystemKey::APP_SWITCH, NE_STEFLY_APP_SWITCH },
+    { SystemKey::APP_HIDE, NE_STEFLY_APP_HIDE },
+    { SystemKey::POWER_MENU, NE_STEFLY_POWER_MENU },
+  };
+
+  /* several presses between two updates act once: each opens the
+     same dialog or does the same thing again */
+  for (const auto &i : events)
+    if (SteFly::TakeSystemKeyPresses(i.key) > 0)
+      InputEvents::processNmea(i.event);
+}
+
+#endif
+
 void
 UIReceiveSensorData(OperationEnvironment &env)
 {
   XCSoarInterface::ReceiveGPS();
 
   ApplyVegaSwitches();
+#ifdef HAVE_REMOTE_STICK
+  ApplySteFlySystemKeys();
+#endif
 
   if (ApplySpeedCommandDisplay()) {
     ActionInterface::UpdateDisplayMode();

@@ -14121,3 +14121,9 @@ msgstr "Wohin die Nase des Segelflugzeugs zeigt.  Der Titel ist HDG, wenn der St
 
 msgid "Switch to"
 msgstr "Umschalten auf"
+
+msgid "Host system"
+msgstr "Host-System"
+
+msgid "The system the device sends the key combinations of its system keys for (switch application, hide application, power menu). The program reports it each time the device is connected."
+msgstr "Das System, für das das Gerät die Tastenkombinationen seiner Systemtasten sendet (Anwendung wechseln, Anwendung ausblenden, Ein/Aus-Menü). Das Programm meldet es bei jeder Verbindung mit dem Gerät."

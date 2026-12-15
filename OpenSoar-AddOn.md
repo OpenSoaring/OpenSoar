@@ -242,6 +242,11 @@ on XCSoar 7.47.
 * the SteFly devices are asked for their info, settings and key layout
   when their manage dialog opens; the device list looks for new SteFly
   devices whenever it opens
+* a SteFly device with firmware 4.5.0 is told the system it is attached
+  to, so that its system keys send that system's key combinations;
+  where there is none, POWER-MENU opens the power dialog, and the event
+  files can bind the NMEA events STEFLY_APP_SWITCH, STEFLY_APP_HIDE and
+  STEFLY_POWER_MENU
 * the port monitor has a "Send" button, which writes a typed NMEA
   sentence to the device
 * Windows serial ports are labelled with what is behind them, named

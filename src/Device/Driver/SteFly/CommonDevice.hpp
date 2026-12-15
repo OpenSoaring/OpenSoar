@@ -29,6 +29,7 @@ class NMEAInputLine;
  *   $PSRCI,R,Info*XX           request the read-only info block
  *   $PSRCS,R,Settings*XX       request the editable settings block
  *   $PSRCS,S,<Key>,<Value>*XX  write one setting (e.g. Layout,2)
+ *   $PSRCS,S,Host,<n>*XX       report the host system (see Host.hpp)
  *   $PSRCC,S,Reboot*XX         reboot the firmware
  *
  *   --- Stick / Panel -> Host ------------------------------------
@@ -38,6 +39,8 @@ class NMEAInputLine;
  *   $PSRCS,A,<Key>,<Value>*XX  setting field (device-specific keys)
  *   $PSRCS,A,Ready*XX          settings block terminator
  *   $PSRCI,I,<free text>*XX    unsolicited info / log line
+ *   $PSRCK,A,<SystemKey>*XX    a system key is about to be sent:
+ *                              AppSwitch, AppHide or PowerMenu
  *
  * Key and Value are separate NMEA fields (comma-separated), so the
  * driver reads them as two consecutive line.ReadView() calls.
@@ -49,6 +52,12 @@ class NMEAInputLine;
  *   $PSRCS,A,LongPress,<ms>     long press time          (300..1900)
  *   $PSRCS,A,MouseStep,<n>      mouse distance in quarters of the
  *                               layout's distance        (1..16)
+ *
+ * Since SteFlyRemoteCore 1.5 (firmware 4.5.0) the settings block also
+ * holds "Host,<n>", the host system the program reported last (see
+ * Host.hpp).  It is shown, not edited: the program reports it each
+ * time the device is opened.  Older firmware answers the report with
+ * "Unknown setting:Host", which does no harm.
  *
  * Core 1.1 also listed "MouseAccel", a multiplier of the mouse step when
  * the input is used fast or long.  Since 1.2 the acceleration is fixed at
@@ -129,6 +138,12 @@ public:
     static constexpr const char *DBLCLICK_NAME    = "DblClick";
     static constexpr const char *LONGPRESS_NAME   = "LongPress";
     static constexpr const char *MOUSESTEP_NAME   = "MouseStep";
+
+    /** the host system the device reported ("Host,<n>"), -1 while
+        the firmware has not reported one */
+    int host = -1;
+
+    static constexpr const char *HOST_NAME        = "Host";
 
     static constexpr unsigned DBLCLICK_MIN = 100, DBLCLICK_MAX = 1000;
     static constexpr unsigned LONGPRESS_MIN = 300, LONGPRESS_MAX = 1900;
@@ -239,4 +254,5 @@ private:
 
   bool ParseInfoSentence(NMEAInputLine &line);
   bool ParseSettingsSentence(NMEAInputLine &line);
+  bool ParseKeySentence(NMEAInputLine &line);
 };

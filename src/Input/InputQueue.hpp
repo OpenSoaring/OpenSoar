@@ -145,9 +145,12 @@ enum {
   NE_UP_IN_USERSWMIDDLE=              88,
   NE_UP_IN_USERSWDOWN=                89,
 
-  NE_UNUSED_28 =                      90,
-  NE_UNUSED_29 =                      91,
-  NE_UNUSED_30 =                      92,
+  /* the system keys of a SteFly RemoteStick or RotaryPanel, where
+     the host system has no key combination for them (see
+     Device/Driver/SteFly/Host.hpp) */
+  NE_STEFLY_APP_SWITCH =              90,
+  NE_STEFLY_APP_HIDE =                91,
+  NE_STEFLY_POWER_MENU =              92,
   NE_UNUSED_31 =                      93,
   NE_UNUSED_32 =                      94,
   NE_UNUSED_33 =                      95,

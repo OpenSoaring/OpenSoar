@@ -168,6 +168,7 @@ ifeq ($(HAVE_REMOTESTICK),y)
   # which inherits from ManagedDevice.
   DRIVER_SOURCES += \
 	$(DRIVER_SRC_DIR)/SteFly/CommonDevice.cpp \
+	$(DRIVER_SRC_DIR)/SteFly/Host.cpp \
 	$(DRIVER_SRC_DIR)/SteFly/RemoteStick.cpp \
 	$(DRIVER_SRC_DIR)/SteFly/RotaryPanel.cpp \
 	$(DRIVER_SRC_DIR)/SteFly/Register.cpp \

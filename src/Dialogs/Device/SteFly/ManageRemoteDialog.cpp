@@ -16,6 +16,7 @@
 #include "Operation/Operation.hpp"
 #include "Device/Driver/SteFly/RemoteStick.hpp"
 #include "Device/Driver/SteFly/RotaryPanel.hpp"
+#include "Device/Driver/SteFly/Host.hpp"
 #include "Device/Descriptor.hpp"
 #include "Device/Port/State.hpp"
 #include "Job/Job.hpp"
@@ -474,6 +475,24 @@ ManageRemoteWidget::Prepare([[maybe_unused]] ContainerWindow &parent,
       AddReadOnly(_("Config file"), nullptr, info.file_name.c_str());
     if (!info.serial_number.empty())
       AddReadOnly(_("Serial number"), nullptr, info.serial_number.c_str());
+  }
+
+  /* the system the device chooses its system keys for; reported by
+     this program each time the device is opened, so it is shown and
+     not edited.  Firmware before 4.5.0 does not have it. */
+  if (user_settings.host >= 0) {
+    const char *name = SteFly::GetHostSystemName(unsigned(user_settings.host));
+    StaticString<64> text;
+    if (name != nullptr)
+      text.Format("%s (%d)", name, user_settings.host);
+    else
+      text.Format("%d", user_settings.host);
+    AddReadOnly(_("Host system"),
+                _("The system the device sends the key combinations of its "
+                  "system keys for (switch application, hide application, "
+                  "power menu). The program reports it each time the "
+                  "device is connected."),
+                text.c_str());
   }
 
   // --- one-shot actions --------------------------------------------

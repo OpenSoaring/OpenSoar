@@ -4,6 +4,7 @@
 #ifdef HAVE_REMOTE_STICK
 
 #include "CommonDevice.hpp"
+#include "Host.hpp"
 #include "NMEA/Checksum.hpp"
 #include "NMEA/InputLine.hpp"
 #include "LogFile.hpp"
@@ -52,6 +53,8 @@ SteFlyDevice::ParseNMEA(const char *_line,
     return ParseInfoSentence(line);
   case 'S':
     return ParseSettingsSentence(line);
+  case 'K':
+    return ParseKeySentence(line);
   default:
     return false;
   }
@@ -79,6 +82,17 @@ SteFlyDevice::EnableNMEA(OperationEnvironment &env)
     return true;
 
   asked_on_open = true;
+
+  /* Tell the device which system it is attached to, before its
+     settings are requested, so that the settings block already shows
+     the value.  The firmware 4.5.0 chooses the key combinations of its
+     system keys by it and keeps it in its EEPROM, which it writes only
+     when the value changes.  Older firmware does not know the setting
+     and answers "Unknown setting:Host". */
+  WriteDeviceSetting(SETTINGS_TALKER, 'S', UserSettings::HOST_NAME,
+                     std::to_string(unsigned(SteFly::GetHostSystem())),
+                     env);
+
   RequestInfo(env);
   RequestSettings(env);
   SendNMEA("PSRCH,R,Health", env);
@@ -244,9 +258,36 @@ SteFlyDevice::ParseSettingsSentence(NMEAInputLine &line)
 
   {
     const std::lock_guard lock{settings_block.mutex};
-    if (!ApplyUserSettingField(key, value))
+    if (key == UserSettings::HOST_NAME) {
+      unsigned parsed = 0;
+      auto [ptr, ec] = std::from_chars(value.data(),
+                                       value.data() + value.size(),
+                                       parsed);
+      if (ec == std::errc{})
+        user_settings.host = int(parsed);
+    } else if (!ApplyUserSettingField(key, value))
       ApplySettingsField(key, value);
   }
+  return true;
+}
+
+bool
+SteFlyDevice::ParseKeySentence(NMEAInputLine &line)
+{
+  /* "$PSRCK,A,<SystemKey>": the device is about to send the key
+     combination of a system key, or nothing where the host system has
+     none.  Only in the second case the program acts, or the key would
+     act twice. */
+  if (line.ReadOneChar() != 'A')
+    return false;
+
+  SteFly::SystemKey key;
+  if (!SteFly::ParseSystemKey(line.ReadView(), key))
+    return false;
+
+  if (SteFly::IsSerialOnly(SteFly::GetHostSystem(), key))
+    SteFly::NoteSystemKey(key);
+
   return true;
 }
 
@@ -305,8 +346,10 @@ SteFlyDevice::WriteUserSettings(const UserSettings &new_settings,
   // corrects the cache if it had to clamp a value.
   const std::lock_guard lock{settings_block.mutex};
   const bool available = user_settings.available;
+  const int host = user_settings.host;
   user_settings = new_settings;
   user_settings.available = available;
+  user_settings.host = host;
 }
 
 // ============== Shared commands =====================================
