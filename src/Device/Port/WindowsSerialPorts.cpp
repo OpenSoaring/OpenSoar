@@ -3,9 +3,11 @@
 
 #include "WindowsSerialPorts.hpp"
 #include "system/WindowsRegistry.hpp"
+#include "system/UTF8Win32.hpp"
 
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 
 /**
@@ -20,6 +22,37 @@ try {
   return RegistryKey{parent, key};
 } catch (const std::system_error &) {
   return std::nullopt;
+}
+
+/**
+ * Read a string value as UTF-8.  RegQueryValueExA() converts the value
+ * to the ANSI code page of the system (Windows-1252 on a German
+ * Windows), so a name like "Serielles USB-Gerät" would arrive with
+ * a single byte for the umlaut, which is not valid UTF-8 and is
+ * rejected by every UTF-8 check further on.  The wide variant returns
+ * the value as stored, and WideToUTF8() converts it.
+ *
+ * @return the value, or an empty string if it is missing or not a
+ * string
+ */
+static std::string
+GetUTF8Value(HKEY key, const wchar_t *name) noexcept
+{
+  wchar_t buffer[0x100];
+  DWORD type, length = sizeof(buffer);
+  if (RegQueryValueExW(key, name, nullptr, &type,
+                       reinterpret_cast<LPBYTE>(buffer),
+                       &length) != ERROR_SUCCESS ||
+      type != REG_SZ)
+    return {};
+
+  /* the stored value need not end with a null character, and if it
+     does, the null character is part of the length */
+  std::size_t n = length / sizeof(wchar_t);
+  while (n > 0 && buffer[n - 1] == L'\0')
+    --n;
+
+  return WideToUTF8(std::wstring_view{buffer, n});
 }
 
 /**
@@ -38,7 +71,7 @@ CollectBluetoothNames(const char *key_name, bool &available) noexcept
     return map;
 
   for (unsigned k = 0;; ++k) {
-    char dev_name[128], name[128], friendly_name[128];
+    char dev_name[128], name[128];
 
     if (!key->EnumKey(k, std::span{dev_name}))
       break;
@@ -52,7 +85,11 @@ CollectBluetoothNames(const char *key_name, bool &available) noexcept
       continue;
 
     const auto sub = TryOpenRegistryKey(*dev, name);
-    if (!sub || !sub->GetValue("FriendlyName", std::span{friendly_name}))
+    if (!sub)
+      continue;
+
+    std::string friendly_name = GetUTF8Value(*sub, L"FriendlyName");
+    if (friendly_name.empty())
       continue;
 
     map_name = map_name.substr(4);
@@ -60,7 +97,7 @@ CollectBluetoothNames(const char *key_name, bool &available) noexcept
       if (ch >= 'A' && ch <= 'Z')
         ch += 'a' - 'A';
 
-    map[map_name] = friendly_name;
+    map[map_name] = std::move(friendly_name);
   }
 
   return map;
@@ -92,9 +129,12 @@ LookUpUsbName(DetectedSerialPort &port) noexcept
   key.push_back('\\');
   key.append(port.arbiter, hash2 + 1, hash3 - hash2 - 1);
 
-  char friendly_name[0x100];
   const auto usb = TryOpenRegistryKey(HKEY_LOCAL_MACHINE, key.c_str());
-  if (!usb || !usb->GetValue("FriendlyName", std::span{friendly_name}))
+  if (!usb)
+    return;
+
+  const std::string friendly_name = GetUTF8Value(*usb, L"FriendlyName");
+  if (friendly_name.empty())
     return;
 
   /* Windows appends the port to the name ("SteFly Rotary Panel
