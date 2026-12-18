@@ -235,10 +235,16 @@ public:
 
   /**
    * After how long without any data a device that has sent a
-   * heartbeat counts as lost: two and a half heartbeat periods, so
-   * that a single lost heartbeat does not reopen the port.
+   * heartbeat counts as lost: two heartbeat periods.  The usual cause
+   * is a USB reset of the device that Android does not report as
+   * unplugging; the kernel then binds its own serial driver to the
+   * port, the program can no longer read it, and only reopening the
+   * port brings the data back, while the keys go on working as a
+   * keyboard.  The data should be back soon, so the wait is short; a
+   * heartbeat that arrives late after a lost one may now and then
+   * reopen a port that was still working, which costs one opening.
    */
-  static constexpr std::chrono::seconds LINK_LOST_TIMEOUT{25};
+  static constexpr std::chrono::seconds LINK_LOST_TIMEOUT{20};
 
   /**
    * The test behind IsLinkLost(), with the time given, for the unit

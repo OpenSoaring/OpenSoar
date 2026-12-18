@@ -61,13 +61,13 @@ TestSilence()
   ok1(Feed(device, "PSRCI,A,HB,t=42,k=0,stack=969"));
   const auto t1 = std::chrono::steady_clock::now();
   ok1(!device.IsSilentAt(t1 + seconds{10}));
-  ok1(!device.IsSilentAt(t1 + seconds{24}));
-  ok1(device.IsSilentAt(t1 + seconds{26}));
+  ok1(!device.IsSilentAt(t1 + seconds{19}));
+  ok1(device.IsSilentAt(t1 + seconds{21}));
 
   /* any line restarts the wait */
   device.NoteReceived(t1 + seconds{20});
-  ok1(!device.IsSilentAt(t1 + seconds{40}));
-  ok1(device.IsSilentAt(t1 + seconds{46}));
+  ok1(!device.IsSilentAt(t1 + seconds{39}));
+  ok1(device.IsSilentAt(t1 + seconds{41}));
 }
 
 static void
