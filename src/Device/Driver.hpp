@@ -41,6 +41,18 @@ public:
   virtual void LinkTimeout() = 0;
 
   /**
+   * Has the device stopped sending although it promised to send
+   * regularly, for example with a heartbeat?  The #DeviceDescriptor
+   * then closes the port and opens it again, also for a driver whose
+   * devices may otherwise stay silent for a long time
+   * (DeviceRegister::NO_TIMEOUT) and on a port type that is not
+   * reopened after a timeout.  Called in the main thread.
+   */
+  virtual bool IsLinkLost() noexcept {
+    return false;
+  }
+
+  /**
    * Enable NMEA mode.  This method is called after opening the
    * device, after LinkTimeout() and after all other methods that
    * manipulate the device.  If a driver does not need to disable NMEA

@@ -477,6 +477,37 @@ ManageRemoteWidget::Prepare([[maybe_unused]] ContainerWindow &parent,
       AddReadOnly(_("Serial number"), nullptr, info.serial_number.c_str());
   }
 
+  /* the USB diagnostics of firmware 4.5.0: whether the host stopped
+     fetching the data of the device, which leaves it silent although
+     it is plugged in (see SteFlyDevice::IsLinkLost()) */
+  if (info.usb.available) {
+    StaticString<160> text;
+    text.Format(_("%u slow keys, %u lost lines"),
+                info.usb.slow_keys, info.usb.lost_lines);
+
+    StaticString<96> stall;
+    if (!info.usb.stall_recorded)
+      stall = _("no stall recorded");
+    else if (info.starts > 0 && info.usb.stall_start + 1 == info.starts)
+      stall.Format(_("host stopped reading in the previous run, %u s after its start"),
+                   info.usb.stall_seconds);
+    else if (info.usb.stall_start == info.starts)
+      stall.Format(_("host stopped reading in this run, %u s after its start"),
+                   info.usb.stall_seconds);
+    else
+      stall.Format(_("host stopped reading in start %u, %u s after it"),
+                   info.usb.stall_start, info.usb.stall_seconds);
+
+    text.AppendFormat("; %s", stall.c_str());
+    AddReadOnly(_("USB"),
+                _("Key presses whose reports had to wait for the host, and "
+                  "serial lines lost while a program had the port open. A "
+                  "stall means that the host stopped fetching the data of "
+                  "the device, for example behind a USB hub; the device "
+                  "keeps the first one of a start until it is replaced."),
+                text.c_str());
+  }
+
   /* the system the device chooses its system keys for; reported by
      this program each time the device is opened, so it is shown and
      not edited.  Firmware before 4.5.0 does not have it. */

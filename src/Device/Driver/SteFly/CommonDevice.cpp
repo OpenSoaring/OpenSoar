@@ -8,6 +8,7 @@
 #include "NMEA/Checksum.hpp"
 #include "NMEA/InputLine.hpp"
 #include "LogFile.hpp"
+#include "Operation/Operation.hpp"
 
 #include <charconv>
 #include <chrono>
@@ -23,6 +24,10 @@ bool
 SteFlyDevice::ParseNMEA(const char *_line,
                         [[maybe_unused]] NMEAInfo &nmea_info)
 {
+  /* any line counts as a sign of life, also one with a bad checksum:
+     the port is still being read */
+  NoteReceived(std::chrono::steady_clock::now());
+
   const bool ours = std::string_view{_line}.starts_with("$PSRC");
 
   if (!VerifyNMEAChecksum(_line)) {
@@ -102,9 +107,11 @@ SteFlyDevice::EnableNMEA(OperationEnvironment &env)
 void
 SteFlyDevice::LinkTimeout()
 {
-  /* the device sends only when a key is pressed or when it is asked,
-     so this is normal after a quiet while; it matters when it comes
-     right after a key that did not work */
+  /* Older firmware sends only when a key is pressed or when it is
+     asked, so this is normal after a quiet while.  Current firmware
+     sends a heartbeat every 10 s; then a short silence is still no
+     reason to act, because the heartbeat may just arrive late, but a
+     long one is, see IsLinkLost(). */
   LogString("SteFly: link timeout (no data for a while)");
 
   // Wake everything waiting — no more replies coming.
@@ -125,7 +132,81 @@ SteFlyDevice::RequestInfo(OperationEnvironment &env)
     const std::lock_guard lock{info_block.mutex};
     info.layouts.clear();
   }
+  {
+    const std::lock_guard lock{info_block.mutex};
+    info_has_device = false;
+  }
   SendNMEA("PSRCI,R,Info", env);
+}
+
+// ============== Lost link ===========================================
+
+static int64_t
+ToMilliseconds(std::chrono::steady_clock::time_point t) noexcept
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+    t.time_since_epoch()).count();
+}
+
+void
+SteFlyDevice::NoteReceived(std::chrono::steady_clock::time_point now) noexcept
+{
+  last_received_ms.store(ToMilliseconds(now), std::memory_order_relaxed);
+}
+
+bool
+SteFlyDevice::IsSilentAt(std::chrono::steady_clock::time_point now) const noexcept
+{
+  /* only a device that has sent a heartbeat since the port was opened
+     promises to send regularly; older firmware is silent between key
+     presses by design */
+  if (!heartbeat_seen.load(std::memory_order_relaxed))
+    return false;
+
+  const int64_t last = last_received_ms.load(std::memory_order_relaxed);
+  const int64_t timeout =
+    std::chrono::duration_cast<std::chrono::milliseconds>(LINK_LOST_TIMEOUT).count();
+  return ToMilliseconds(now) - last > timeout;
+}
+
+bool
+SteFlyDevice::IsLinkLost() noexcept
+{
+  /* Another program may have taken the port for a moment - Android
+     starts the app assigned to the USB device when it is plugged in,
+     and two OpenSoar variants may both claim it - or the USB host may
+     have stopped fetching the data.  The port then stays silent until
+     it is opened again, while the keys still arrive as a keyboard, so
+     the device is reopened.  The descriptor creates a new device
+     object for that, which asks for the state of the device again. */
+  if (!IsSilentAt(std::chrono::steady_clock::now()))
+    return false;
+
+  if (!link_lost_reported) {
+    link_lost_reported = true;
+    LogFmt("SteFly: no heartbeat for {} s, reopening the port",
+           LINK_LOST_TIMEOUT.count());
+  }
+
+  return true;
+}
+
+void
+SteFlyDevice::OnSysTicker()
+{
+  /* Right after the port is opened, the beginning of the info block
+     was observed to be missing (the device name, the version, the
+     first layouts), probably because the device wrote it before the
+     port was read.  Without the device name the block is incomplete,
+     so it is asked for once more; here, in the main thread, and not in
+     the thread of the port that noticed it. */
+  if (info_incomplete.exchange(false) && info_retries < 2) {
+    ++info_retries;
+    LogString("SteFly: the info block came without the device name, "
+              "asking again");
+    NullOperationEnvironment env;
+    RequestInfo(env);
+  }
 }
 
 bool
@@ -193,11 +274,30 @@ SteFlyDevice::ParseInfoSentence(NMEAInputLine &line)
   // "<Key>,<Value>" pair as two consecutive NMEA fields.
   const auto key = line.ReadView();
   if (key == "Ready") {
+    {
+      const std::lock_guard lock{info_block.mutex};
+      if (!info_has_device)
+        info_incomplete.store(true);
+    }
     info_block.NotifyReady();
     return true;
   }
 
   const auto value = line.ReadView();
+
+  if (key == "HB") {
+    /* the device promises to send every 10 s; from now on a long
+       silence means a lost link, see IsLinkLost() */
+    heartbeat_seen.store(true, std::memory_order_relaxed);
+    return true;
+  }
+
+  if (key == "Diag" || key == "USB") {
+    const std::lock_guard lock{info_block.mutex};
+    ApplyDiagnostics(key, value, line);
+    info.available = true;
+    return true;
+  }
 
   if (key == LAYOUT_NAME) {
     /* one entry of the layout table: "Layout,<index>,<name>" */
@@ -210,10 +310,73 @@ SteFlyDevice::ParseInfoSentence(NMEAInputLine &line)
 
   {
     const std::lock_guard lock{info_block.mutex};
+    if (key == "Device")
+      info_has_device = true;
     ApplyInfoField(key, value);
     info.available = true;
   }
   return true;
+}
+
+static bool
+ParseUnsigned(std::string_view s, unsigned &value) noexcept
+{
+  auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
+  return ec == std::errc{} && ptr == s.data() + s.size();
+}
+
+void
+SteFlyDevice::ApplyDiagnostics(std::string_view key, std::string_view first,
+                               NMEAInputLine &line)
+{
+  /* "Diag,stack=..,reset=..,n=..,reattach=..,key=.." and
+     "USB,ks=..,tl=..,last=<start>@<seconds>" (or "last=-"): fields of
+     the form name=value, the first one already read */
+  const bool usb = key == "USB";
+  if (usb)
+    info.usb = {};
+
+  for (std::string_view field = first; !field.empty();
+       field = line.ReadView()) {
+    const auto eq = field.find('=');
+    if (eq == field.npos)
+      continue;
+
+    const auto name = field.substr(0, eq);
+    const auto value = field.substr(eq + 1);
+
+    if (!usb) {
+      if (name == "n")
+        ParseUnsigned(value, info.starts);
+      continue;
+    }
+
+    if (name == "ks")
+      ParseUnsigned(value, info.usb.slow_keys);
+    else if (name == "tl")
+      ParseUnsigned(value, info.usb.lost_lines);
+    else if (name == "last") {
+      const auto at = value.find('@');
+      info.usb.stall_recorded = at != value.npos &&
+        ParseUnsigned(value.substr(0, at), info.usb.stall_start) &&
+        ParseUnsigned(value.substr(at + 1), info.usb.stall_seconds);
+    }
+  }
+
+  if (usb) {
+    info.usb.available = true;
+
+    if (info.usb.stall_recorded)
+      /* the device keeps the first stall of a start in its EEPROM;
+         with the number of starts of the Diag line before it, this
+         tells whether the host stopped fetching data in the run before
+         this one, which usually ends with unplugging */
+      LogFmt("SteFly: the host stopped fetching data in start {} of the "
+             "device, {} s after that start (now start {}); "
+             "{} slow keys, {} lost lines in this start",
+             info.usb.stall_start, info.usb.stall_seconds, info.starts,
+             info.usb.slow_keys, info.usb.lost_lines);
+  }
 }
 
 void

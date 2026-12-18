@@ -94,6 +94,17 @@ part of 7.47.27 as well, and everything listed for 7.46.26 and
   and OpenSoar acts on it: POWER-MENU opens the power dialog, and the
   event files can bind STEFLY_APP_SWITCH, STEFLY_APP_HIDE and
   STEFLY_POWER_MENU ("type=ne")
+* devices: a SteFly device whose firmware sends a heartbeat, every 10 s,
+  has its port opened again when it falls silent for 25 s: another app
+  may have taken the port for a moment - Android starts the app that is
+  assigned to the USB device when it is plugged in, and with two
+  OpenSoar variants installed both may claim it - or a USB hub may have
+  stopped fetching its data.  Until now the port stayed silent until the
+  device was unplugged, while its keys still worked.  An info block that
+  arrives without the device name right after opening is asked for
+  again, and the manage dialog shows the USB diagnostics of firmware
+  4.5.0: slow keys, lost lines and the run in which the host last
+  stopped reading
 * devices: the port monitor has a "Send" button again, which writes a
   typed NMEA sentence to the device, also to a FLARM
 * audio: one setting "Audio vario" chooses Off, Program or OpenVario

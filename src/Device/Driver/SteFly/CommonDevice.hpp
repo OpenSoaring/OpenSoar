@@ -5,6 +5,9 @@
 
 #include "Device/ManagedDevice.hpp"
 
+#include <atomic>
+#include <chrono>
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -39,6 +42,11 @@ class NMEAInputLine;
  *   $PSRCS,A,<Key>,<Value>*XX  setting field (device-specific keys)
  *   $PSRCS,A,Ready*XX          settings block terminator
  *   $PSRCI,I,<free text>*XX    unsolicited info / log line
+ *   $PSRCI,A,HB,t=..,k=..,...*XX  heartbeat, every 10 s (current
+ *                              firmware)
+ *   $PSRCI,A,Diag,...,n=<starts>,...*XX  diagnostics of the device
+ *   $PSRCI,A,USB,ks=..,tl=..,last=<start>@<s>*XX  USB diagnostics
+ *                              (firmware 4.5.0)
  *   $PSRCK,A,<SystemKey>*XX    a system key is about to be sent:
  *                              AppSwitch, AppHide or PowerMenu
  *
@@ -107,6 +115,27 @@ public:
      */
     std::vector<LayoutChoice> layouts;
 
+    /**
+     * The number of starts of the device, "n=" of the Diag line; 0 if
+     * the device has not reported it.
+     */
+    unsigned starts = 0;
+
+    /**
+     * The USB diagnostics of firmware 4.5.0 ("$PSRCI,A,USB,..."): key
+     * presses whose reports had to wait for the host, serial lines lost
+     * while a program had the port open, and the start in which the
+     * host stopped fetching data for the first time, with the seconds
+     * after that start.  The firmware keeps the last one in its EEPROM,
+     * so that it survives the unplugging that usually ends such a stall.
+     */
+    struct UsbDiagnostics {
+      unsigned slow_keys = 0, lost_lines = 0;
+      unsigned stall_start = 0, stall_seconds = 0;
+      bool stall_recorded = false;
+      bool available = false;
+    } usb;
+
     bool available = false;     // true once at least one field arrived
   };
 
@@ -171,6 +200,29 @@ protected:
       opened; a new opening creates a new instance */
   bool asked_on_open = false;
 
+  /**
+   * The time of the last line received from the device, in
+   * milliseconds of std::chrono::steady_clock; written in the thread
+   * of the port, read in the main thread.
+   */
+  std::atomic<int64_t> last_received_ms{0};
+
+  /** has the device sent a heartbeat since the port was opened? */
+  std::atomic_bool heartbeat_seen{false};
+
+  /** IsLinkLost() has reported the silence, so it is logged once */
+  bool link_lost_reported = false;
+
+  /** the last info block came without a "Device" line, see
+      OnSysTicker() */
+  std::atomic_bool info_incomplete{false};
+
+  /** how often the info block has been asked for again */
+  unsigned info_retries = 0;
+
+  // Protected by info_block.mutex.
+  bool info_has_device = false;
+
   explicit SteFlyDevice(Port &port) noexcept;
 
 public:
@@ -178,6 +230,28 @@ public:
   bool EnableNMEA(OperationEnvironment &env) override;
   bool ParseNMEA(const char *line, NMEAInfo &info) override;
   void LinkTimeout() override;
+  bool IsLinkLost() noexcept override;
+  void OnSysTicker() override;
+
+  /**
+   * After how long without any data a device that has sent a
+   * heartbeat counts as lost: two and a half heartbeat periods, so
+   * that a single lost heartbeat does not reopen the port.
+   */
+  static constexpr std::chrono::seconds LINK_LOST_TIMEOUT{25};
+
+  /**
+   * The test behind IsLinkLost(), with the time given, for the unit
+   * test.
+   */
+  [[gnu::pure]]
+  bool IsSilentAt(std::chrono::steady_clock::time_point now) const noexcept;
+
+  /**
+   * Note the time a line arrived; ParseNMEA() calls it with the
+   * current time.
+   */
+  void NoteReceived(std::chrono::steady_clock::time_point now) noexcept;
 
   // ============== Read-only info block ===============================
 
@@ -253,6 +327,13 @@ private:
   void ApplyLayoutChoice(std::string_view index, std::string_view name);
 
   bool ParseInfoSentence(NMEAInputLine &line);
+
+  /**
+   * Store the "key=value" fields of a Diag or USB line.  Called with
+   * info_block.mutex held.
+   */
+  void ApplyDiagnostics(std::string_view key, std::string_view first,
+                        NMEAInputLine &line);
   bool ParseSettingsSentence(NMEAInputLine &line);
   bool ParseKeySentence(NMEAInputLine &line);
 };
