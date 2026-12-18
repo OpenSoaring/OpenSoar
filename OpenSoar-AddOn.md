@@ -250,6 +250,9 @@ on XCSoar 7.47.
 * a SteFly device that has sent heartbeats and then stays silent for
   20 s gets its port opened again; the manage dialog shows the USB
   diagnostics of firmware 4.5.0
+* Android: a USB serial port whose read requests fail, for example
+  after a USB reset behind a hub, is opened again at once, for every
+  USB device (UsbSerial from the OpenSoaring fork)
 * the port monitor has a "Send" button, which writes a typed NMEA
   sentence to the device
 * Windows serial ports are labelled with what is behind them, named
