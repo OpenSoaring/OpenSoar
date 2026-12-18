@@ -14114,3 +14114,25 @@ msgstr "Host-System"
 
 msgid "The system the device sends the key combinations of its system keys for (switch application, hide application, power menu). The program reports it each time the device is connected."
 msgstr "Das System, für das das Gerät die Tastenkombinationen seiner Systemtasten sendet (Anwendung wechseln, Anwendung ausblenden, Ein/Aus-Menü). Das Programm meldet es bei jeder Verbindung mit dem Gerät."
+
+#, c-format
+msgid "%u slow keys, %u lost lines"
+msgstr "%u langsame Tasten, %u verlorene Zeilen"
+
+msgid "no stall recorded"
+msgstr "kein Stillstand aufgezeichnet"
+
+#, c-format
+msgid "host stopped reading in the previous run, %u s after its start"
+msgstr "Host las im vorigen Lauf nicht mehr, %u s nach dessen Start"
+
+#, c-format
+msgid "host stopped reading in this run, %u s after its start"
+msgstr "Host las in diesem Lauf nicht mehr, %u s nach dem Start"
+
+#, c-format
+msgid "host stopped reading in start %u, %u s after it"
+msgstr "Host las bei Start %u nicht mehr, %u s danach"
+
+msgid "Key presses whose reports had to wait for the host, and serial lines lost while a program had the port open. A stall means that the host stopped fetching the data of the device, for example behind a USB hub; the device keeps the first one of a start until it is replaced."
+msgstr "Tastendrücke, deren Meldung auf den Host warten musste, und serielle Zeilen, die verloren gingen, während ein Programm den Port offen hatte. Ein Stillstand heißt, dass der Host die Daten des Geräts nicht mehr abgeholt hat, zum Beispiel hinter einem USB-Hub; das Gerät behält den ersten eines Starts, bis ein neuer ihn ersetzt."

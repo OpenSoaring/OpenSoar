@@ -668,10 +668,18 @@ DeviceDescriptor::AutoReopen(OperationEnvironment &env)
     ? std::chrono::seconds(60)
     : std::chrono::seconds(30);
 
+  /* a device that promised to send regularly and fell silent is
+     reopened even where a timeout alone would not reopen the port:
+     another program may have taken the port for a moment, or the USB
+     host may have stopped fetching the data, and the port stays silent
+     until it is opened again */
+  const bool link_lost = !IsOccupied() && device != nullptr &&
+    device->IsLinkLost();
+
   if (/* don't reopen a device that is occupied */
       IsOccupied() ||
       !config.IsAvailable() ||
-      !ShouldReopen() ||
+      !(ShouldReopen() || link_lost) ||
       !reopen_clock.CheckUpdate(interval))
     return;
 

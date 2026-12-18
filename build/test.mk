@@ -1682,6 +1682,25 @@ TEST_STEFLY_HOST_SOURCES = \
 TEST_STEFLY_HOST_DEPENDS = UTIL
 $(eval $(call link-program,TestSteFlyHost,TEST_STEFLY_HOST))
 
+ifeq ($(HAVE_REMOTESTICK),y)
+TEST_NAMES += TestSteFlyLink
+endif
+
+TEST_STEFLY_LINK_SOURCES = \
+	$(SRC)/Device/Driver.cpp \
+	$(SRC)/Device/ManagedDevice.cpp \
+	$(SRC)/Device/Util/NMEAWriter.cpp \
+	$(SRC)/Device/Driver/SteFly/CommonDevice.cpp \
+	$(SRC)/Device/Driver/SteFly/Host.cpp \
+	$(SRC)/Device/Driver/SteFly/RemoteStick.cpp \
+	$(SRC)/Device/Port/NullPort.cpp \
+	$(SRC)/Device/Port/Port.cpp \
+	$(TEST_SRC_DIR)/FakeLogFile.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestSteFlyLink.cpp
+TEST_STEFLY_LINK_DEPENDS = LIBNMEA OPERATION THREAD UTIL TIME IO FMT
+$(eval $(call link-program,TestSteFlyLink,TEST_STEFLY_LINK))
+
 TEST_WAY_POINT_FILE_SOURCES = \
 	$(SRC)/Waypoint/CupWriter.cpp \
 	$(SRC)/Waypoint/Factory.cpp \

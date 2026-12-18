@@ -262,6 +262,9 @@ Diese Fassung der Liste gehört zu OpenSoar 7.47.27, das auf XCSoar
   es keine gibt, öffnet POWER-MENU den Ein/Aus-Dialog, und die
   Eingabedateien können die NMEA-Ereignisse STEFLY_APP_SWITCH,
   STEFLY_APP_HIDE und STEFLY_POWER_MENU belegen
+* ein SteFly-Gerät, das schon Heartbeats geschickt hat und dann 25 s
+  still bleibt, bekommt seinen Port neu geöffnet; der Manage-Dialog
+  zeigt die USB-Diagnose der Firmware 4.5.0
 * der Port-Monitor hat eine Schaltfläche "Senden", die einen
   eingetippten NMEA-Satz an das Gerät schreibt
 * serielle Ports unter Windows werden mit dem beschriftet, was

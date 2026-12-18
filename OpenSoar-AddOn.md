@@ -247,6 +247,9 @@ on XCSoar 7.47.
   where there is none, POWER-MENU opens the power dialog, and the event
   files can bind the NMEA events STEFLY_APP_SWITCH, STEFLY_APP_HIDE and
   STEFLY_POWER_MENU
+* a SteFly device that has sent heartbeats and then stays silent for
+  25 s gets its port opened again; the manage dialog shows the USB
+  diagnostics of firmware 4.5.0
 * the port monitor has a "Send" button, which writes a typed NMEA
   sentence to the device
 * Windows serial ports are labelled with what is behind them, named
