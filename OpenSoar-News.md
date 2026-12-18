@@ -106,6 +106,10 @@ part of 7.47.27 as well, and everything listed for 7.46.26 and
   again, and the manage dialog shows the USB diagnostics of firmware
   4.5.0: slow keys, lost lines and the run in which the host last
   stopped reading
+* Android: a USB serial port whose read requests fail - the kernel took
+  the interface back after such a USB reset - is reported as failed and
+  opened again at once, for every USB device; the UsbSerial library now
+  comes from the OpenSoaring fork
 * devices: the port monitor has a "Send" button again, which writes a
   typed NMEA sentence to the device, also to a FLARM
 * audio: one setting "Audio vario" chooses Off, Program or OpenVario

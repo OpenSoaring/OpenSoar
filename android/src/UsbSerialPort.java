@@ -17,7 +17,8 @@ import java.util.Arrays;
 
 @TargetApi(Build.VERSION_CODES.HONEYCOMB_MR1)
 public final class UsbSerialPort
-  implements AndroidPort, UsbSerialInterface.UsbReadCallback
+  implements AndroidPort, UsbSerialInterface.UsbReadCallback,
+             UsbSerialInterface.UsbReadErrorCallback
 {
   private final UsbSerialHelper.UsbDeviceInterface parent;
   private UsbDeviceConnection connection;
@@ -179,6 +180,21 @@ public final class UsbSerialPort
         safeDestruct.decrement();
       }
     }
+  }
+
+  /**
+   * Called by the UsbSerial read thread when a read request could not
+   * be queued or completed.  This happens when the kernel took the
+   * interface away from us, for example after a USB reset behind a
+   * hub where the cdc_acm driver binds the interface again without a
+   * detach event.  Without this report the port would stay READY but
+   * silent for ever; switching it to FAILED lets OpenSoar open it
+   * again at once.
+   */
+  @Override
+  public void onReadError(String reason) {
+    DiagLog.log("USB read failed: " + parent.id + ": " + reason);
+    error("USB read failed: " + reason);
   }
 
   protected final void stateChanged() {

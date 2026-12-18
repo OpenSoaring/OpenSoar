@@ -265,6 +265,9 @@ Diese Fassung der Liste gehört zu OpenSoar 7.47.27, das auf XCSoar
 * ein SteFly-Gerät, das schon Heartbeats geschickt hat und dann 20 s
   still bleibt, bekommt seinen Port neu geöffnet; der Manage-Dialog
   zeigt die USB-Diagnose der Firmware 4.5.0
+* Android: ein USB-Serial-Port, dessen Leseanforderungen scheitern,
+  etwa nach einem USB-Reset hinter einem Hub, wird sofort neu geöffnet,
+  für jedes USB-Gerät (UsbSerial aus dem OpenSoaring-Fork)
 * der Port-Monitor hat eine Schaltfläche "Senden", die einen
   eingetippten NMEA-Satz an das Gerät schreibt
 * serielle Ports unter Windows werden mit dem beschriftet, was
