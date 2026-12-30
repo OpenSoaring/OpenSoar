@@ -238,6 +238,54 @@ LoggerImpl::StartLogger(const NMEAInfo &gps_info,
 }
 
 void
+LoggerImpl::SetResumePath(Path path) noexcept
+{
+  if (path == nullptr)
+    resume_path = nullptr;
+  else
+    resume_path = path;
+}
+
+bool
+LoggerImpl::ResumeLogger(const NMEAInfo &gps_info) noexcept
+{
+  AllocatedPath path = std::move(resume_path);
+  resume_path = nullptr;
+
+  StopLogger(gps_info);
+
+  try {
+    if (!File::Exists(path)) {
+      LogFormat("IGC file of the resumed flight is gone, starting a new one: %s",
+                path.c_str());
+      return false;
+    }
+
+    if (!IGCWriter::PrepareAppend(path)) {
+      LogFormat("IGC file of the resumed flight cannot be continued, "
+                "starting a new one: %s", path.c_str());
+      return false;
+    }
+
+    writer = std::make_unique<IGCWriter>(path, IGCWriter::Append{});
+  } catch (...) {
+    LogError(std::current_exception(),
+             "Continuing the IGC file of the resumed flight failed");
+    writer.reset();
+    return false;
+  }
+
+  filename = std::move(path);
+  frecord.Reset();
+  simulator = gps_info.location_available && !gps_info.gps.real;
+
+  writer->LogResume(gps_info.date_time_utc);
+
+  LogFormat("Resumed logger: %s", filename.c_str());
+  return true;
+}
+
+void
 LoggerImpl::LoggerNote(const char *text)
 {
   if (writer != nullptr)
@@ -270,6 +318,11 @@ LoggerImpl::StartLogger(const NMEAInfo &gps_info,
     logger_id[i] = i < asset_length && IsAlphaNumericASCII(asset_number[i]) ?
                    asset_number[i] : 'A';
   logger_id[3] = '\0';
+
+  /* a flight that a restart interrupted goes on in its file, which
+     has its header and declaration already */
+  if (resume_path != nullptr && ResumeLogger(gps_info))
+    return;
 
   if (!StartLogger(gps_info, settings, logger_id))
     return;

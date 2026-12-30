@@ -13,6 +13,7 @@ struct MoreData;
 struct DerivedInfo;
 struct LoggerSettings;
 class Logger;
+class Path;
 
 class LogComputer {
   GeoPoint last_location;
@@ -36,6 +37,12 @@ public:
   void StartTask(const NMEAInfo &basic) noexcept;
   bool Run(const MoreData &basic, const DerivedInfo &calculated,
            const LoggerSettings &settings_logger) noexcept;
+
+  /**
+   * Let the next start of the IGC logger continue @p path, see
+   * LoggerImpl::SetResumePath().
+   */
+  void SetResumePath(Path path) noexcept;
 
   void SetFastLogging() noexcept {
     fast_log_num = 5;

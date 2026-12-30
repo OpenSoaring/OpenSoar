@@ -112,6 +112,13 @@ struct SessionState {
   std::string competition_id;
   std::string aircraft_type;
 
+  /**
+   * The name of the IGC file of the current flight, without
+   * directory, so that a restart can continue it instead of beginning
+   * a second file.  Empty while no logger has run in this flight.
+   */
+  std::string igc_file;
+
   void ClearTakeoff() noexcept;
 
   [[nodiscard]] bool ShouldRestoreGoto() const noexcept;
@@ -211,6 +218,14 @@ NoteTakeoff(const BrokenDateTime &utc, const GeoPoint &location,
             std::string_view registration,
             std::string_view competition_id,
             std::string_view aircraft_type) noexcept;
+
+/**
+ * Record the IGC file the logger writes during the current flight.
+ * Only the name is kept; the file is in the IGC directory.  Writes
+ * the file when the name changes.
+ */
+void
+NoteIGCFile(std::string_view name) noexcept;
 
 void
 ClearAtcReference() noexcept;

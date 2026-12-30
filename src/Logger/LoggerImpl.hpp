@@ -82,6 +82,12 @@ private:
   LoggerFRecord frecord;
 
   /**
+   * The IGC file of a flight that a restart interrupted, see
+   * SetResumePath().  nullptr if the next start begins a new file.
+   */
+  AllocatedPath resume_path;
+
+  /**
    * If at least one GPS fix came from the simulator
    * (NMEA_INFO.Simulator), then this flag is true, and signing is
    * disabled.
@@ -127,7 +133,23 @@ public:
                     const char *name);
   void ClearBuffer() noexcept;
 
+  /**
+   * The flight of @p path goes on after a restart of the program: the
+   * next StartLogger() continues this file instead of beginning a new
+   * one, so that the flight ends up in one IGC file.  Only the next
+   * start does; nullptr forgets it, e.g. after a landing.
+   */
+  void SetResumePath(Path path) noexcept;
+
 private:
+  /**
+   * Continue #resume_path.
+   *
+   * @return false if that is not possible; the caller begins a new
+   * file then
+   */
+  bool ResumeLogger(const NMEAInfo &gps_info) noexcept;
+
   /**
    * @param logger_id the ID of the logger, consisting of exactly 3
    * alphanumeric characters (plain ASCII)

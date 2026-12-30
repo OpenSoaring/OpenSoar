@@ -158,6 +158,7 @@ SessionState::ClearTakeoff() noexcept
   aircraft_registration.clear();
   competition_id.clear();
   aircraft_type.clear();
+  igc_file.clear();
 }
 
 bool
@@ -451,6 +452,11 @@ ReadFlight(const boost::json::object &flight, SessionState &state) noexcept
 
   GetString(flight, "pilot", state.pilot_name);
 
+  /* only a plain file name; anything else did not come from us */
+  if (std::string igc; GetString(flight, "igc", igc) && !igc.empty() &&
+      igc.find_first_of("/\\:") == igc.npos && igc != "." && igc != "..")
+    state.igc_file = std::move(igc);
+
   if (const auto *aircraft = GetObject(flight, "aircraft")) {
     GetString(*aircraft, "registration", state.aircraft_registration);
     GetString(*aircraft, "competition_id", state.competition_id);
@@ -706,6 +712,8 @@ SaveSession(const SessionState &state, Path path)
       flight["pilot"] = state.pilot_name;
     if (!aircraft.empty())
       flight["aircraft"] = std::move(aircraft);
+    if (!state.igc_file.empty())
+      flight["igc"] = state.igc_file;
     root["flight"] = std::move(flight);
   }
 
@@ -892,6 +900,21 @@ NoteTakeoff(const BrokenDateTime &utc, const GeoPoint &location,
   state.aircraft_registration = registration;
   state.competition_id = competition_id;
   state.aircraft_type = aircraft_type;
+  state.modified = true;
+  Flush();
+}
+
+void
+NoteIGCFile(std::string_view name) noexcept
+{
+  auto &state = session_state;
+  /* recorded with the takeoff it belongs to: a restart in the air
+     before the takeoff is recorded has nothing to continue */
+  if (!state.flying || !state.have_takeoff || name.empty() ||
+      state.igc_file == name)
+    return;
+
+  state.igc_file = name;
   state.modified = true;
   Flush();
 }

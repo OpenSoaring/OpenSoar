@@ -187,3 +187,10 @@ Logger::ClearBuffer() noexcept
   const std::lock_guard protect{lock};
   logger.ClearBuffer();
 }
+
+void
+Logger::SetResumePath(Path path) noexcept
+{
+  const std::lock_guard protect{lock};
+  logger.SetResumePath(path);
+}

@@ -60,4 +60,9 @@ public:
                      bool noAsk = false);
   void LoggerNote(const char *text);
   void ClearBuffer() noexcept;
+
+  /**
+   * See LoggerImpl::SetResumePath().
+   */
+  void SetResumePath(Path path) noexcept;
 };

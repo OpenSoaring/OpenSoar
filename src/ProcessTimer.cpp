@@ -31,6 +31,7 @@
 #include "BackendComponents.hpp"
 #include "LogFile.hpp"
 #include "Session/SessionState.hpp"
+#include "Logger/Logger.hpp"
 #include "Engine/Task/TaskType.hpp"
 
 #ifdef _WIN32
@@ -239,6 +240,26 @@ SessionNoteTakeoff(const ComputerSettings &settings) noexcept
                        settings.plane.type.c_str());
 }
 
+/**
+ * Record the IGC file of the current flight, so that a restart in the
+ * air continues it.
+ */
+static void
+SessionNoteIGCFile() noexcept
+{
+  if (!CommonInterface::Calculated().flight.flying ||
+      backend_components == nullptr ||
+      backend_components->igc_logger == nullptr)
+    return;
+
+  const auto path = backend_components->igc_logger->GetActivePath();
+  if (path == nullptr)
+    return;
+
+  if (const Path base = path.GetBase(); base != nullptr)
+    Session::NoteIGCFile(base.c_str());
+}
+
 static void
 SessionProcessTimer() noexcept
 {
@@ -258,6 +279,7 @@ SessionProcessTimer() noexcept
     Session::Flush();
 
   SessionNoteTakeoff(settings);
+  SessionNoteIGCFile();
 
   /* QNH only once it has been set.  The startup default is not known,
      so automatic QNH can still run. */

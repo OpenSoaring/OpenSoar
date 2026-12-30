@@ -17,6 +17,7 @@
 #include "ConditionMonitor/ConditionMonitors.hpp"
 #include "ConditionMonitor/MoreConditionMonitors.hpp"
 #include "time/BrokenDateTime.hpp"
+#include "system/Path.hpp"
 
 #include <optional>
 
@@ -37,6 +38,11 @@ struct RestoredFlight {
   BrokenDateTime takeoff_utc;
   GeoPoint takeoff_location;
   double takeoff_altitude;
+
+  /**
+   * The IGC file of the flight, or nullptr if none was recorded.
+   */
+  AllocatedPath igc_path{nullptr};
 };
 
 class GlideComputer : public GlideComputerBlackboard
@@ -94,8 +100,8 @@ public:
 
   /**
    * Continue @p flight, which a restart of the program interrupted:
-   * its takeoff becomes the takeoff of the flying computer.  Takes
-   * effect with the first fix
+   * its takeoff becomes the takeoff of the flying computer, and the
+   * IGC logger continues its file.  Takes effect with the first fix
    * that has date and time, because the flying computer counts in
    * the time of the fixes.  Call before the calculation thread runs.
    */
