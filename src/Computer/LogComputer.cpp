@@ -56,3 +56,10 @@ try {
   LogError(std::current_exception(), "Logger I/O error");
   return false;
 }
+
+void
+LogComputer::SetResumePath(Path path) noexcept
+{
+  if (logger != nullptr)
+    logger->SetResumePath(path);
+}

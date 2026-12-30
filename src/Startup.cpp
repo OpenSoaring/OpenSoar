@@ -470,8 +470,9 @@ RestoreSessionComputer(GlidePolar &gp) noexcept
 }
 
 /**
- * Continue the interrupted flight with its takeoff.  Without this,
- * the flight would start anew at the moment of the restart.
+ * Continue the interrupted flight: its takeoff, and its IGC file.
+ * Without this, the flight would start anew at the moment of the
+ * restart, with a second IGC file.
  */
 static void
 RestoreSessionFlight() noexcept
@@ -488,6 +489,10 @@ RestoreSessionFlight() noexcept
   flight.takeoff_altitude = state.have_takeoff_altitude
     ? state.takeoff_altitude
     : 0;
+  if (!state.igc_file.empty())
+    flight.igc_path =
+      AllocatedPath::Build(LocalPath(GetFileTypeDefaultDir(FileType::IGC)),
+                           state.igc_file.c_str());
 
   backend_components->glide_computer->RestoreFlight(std::move(flight));
 }

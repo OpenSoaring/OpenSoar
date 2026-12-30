@@ -9,6 +9,7 @@
 #include "io/BufferedOutputStream.hxx"
 
 #include <array>
+#include <cstddef>
 #include <string_view>
 
 class Path;
@@ -32,6 +33,47 @@ public:
    * Throws on error.
    */
   explicit IGCWriter(Path path);
+
+  /**
+   * Selects the constructor that continues an existing file.
+   */
+  struct Append {};
+
+  /**
+   * Continue an IGC file that a restart of the program interrupted.
+   * The file must have been prepared with PrepareAppend(), so that it
+   * ends with a complete line and has no G record.  The G record that
+   * Sign() writes later covers the old records as well, because they
+   * are fed into its digest here.
+   *
+   * Throws on I/O error.
+   */
+  IGCWriter(Path path, Append);
+
+  /**
+   * How much of an interrupted IGC file can be continued: the file up
+   * to its last complete line, without a G record at its end.  A
+   * power cut can cut the last B record in half, and a normal
+   * shutdown has already signed the file; neither may stay in the
+   * middle of the continued file.
+   *
+   * @return the number of bytes to keep, or 0 if @p igc does not
+   * look like an IGC file (it must start with an A record)
+   */
+  [[gnu::pure]]
+  static std::size_t FindAppendPoint(std::string_view igc) noexcept;
+
+  /**
+   * Cut an interrupted IGC file to FindAppendPoint(), so that
+   * IGCWriter(path, Append{}) can continue it.  The file is replaced
+   * atomically, so a power cut during this leaves the old file.
+   *
+   * Throws on I/O error.
+   *
+   * @return false if the file is not an IGC file that can be
+   * continued; it is left unchanged then
+   */
+  static bool PrepareAppend(Path path);
 
   void Flush() {
     buffered.Flush();
@@ -83,6 +125,13 @@ public:
    * @param device the device letter, 'A' to 'H'
    */
   void LogGPSSource(const BrokenTime &time, char device, const char *name);
+
+  /**
+   * Note in an L record that the file was continued after a restart
+   * of the program, so that a gap in the B records has an
+   * explanation.
+   */
+  void LogResume(const BrokenTime &time);
 
   void LogPoint(const IGCFix &fix, int epe, int satellites);
   /**

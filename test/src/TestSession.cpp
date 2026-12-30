@@ -338,6 +338,7 @@ TestTakeoffRoundTrip()
   state.aircraft_registration = "D-1234";
   state.competition_id = "UA";
   state.aircraft_type = "LS 8";
+  state.igc_file = "2026-07-14-XCS-AAA-01.igc";
 
   SaveSession(state, Path("output/TestSessionTakeoff.json"));
 
@@ -352,6 +353,7 @@ TestTakeoffRoundTrip()
   ok1(loaded.aircraft_registration == "D-1234");
   ok1(loaded.competition_id == "UA");
   ok1(loaded.aircraft_type == "LS 8");
+  ok1(loaded.igc_file == "2026-07-14-XCS-AAA-01.igc");
   /* only a takeoff seen by this process may be recorded */
   ok1(!loaded.takeoff_pending);
 }
@@ -399,10 +401,32 @@ TestTakeoffPending()
   ok1(restarted.have_takeoff);
 }
 
+/**
+ * The IGC file is a plain name in the IGC directory; a path from
+ * elsewhere is ignored, and a new flight forgets the file.
+ */
+static void
+TestIGCFile()
+{
+  ok1(WriteRaw(Path("output/TestSessionIGC.json"),
+               "{\"flying\":true,\"flight\":{\"takeoff\":"
+               "{\"time\":\"2026-07-14T10:23:45Z\"},"
+               "\"igc\":\"../../etc/x.igc\"}}"));
+
+  SessionState loaded;
+  LoadSession(loaded, Path("output/TestSessionIGC.json"));
+  ok1(loaded.have_takeoff);
+  ok1(loaded.igc_file.empty());
+
+  loaded.igc_file = "2026-07-14-XCS-AAA-01.igc";
+  loaded.ClearTakeoff();
+  ok1(loaded.igc_file.empty());
+}
+
 int
 main()
 {
-  plan_tests(22 + 4 + 3 + 5 + 2 + 12 + 7 + 7 + 14 + 12 + 2 + 10 + 4 + 6 + 6);
+  plan_tests(22 + 4 + 3 + 5 + 2 + 12 + 7 + 7 + 14 + 12 + 2 + 11 + 4 + 6 + 6 + 4);
 
   TestRoundTrip();
   TestFlyingClearIgnoresPolar();
@@ -419,6 +443,7 @@ main()
   TestTakeoffRoundTrip();
   TestTakeoffBadTime();
   TestTakeoffPending();
+  TestIGCFile();
 
   return exit_status();
 }

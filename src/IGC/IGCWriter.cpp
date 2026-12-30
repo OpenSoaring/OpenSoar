@@ -8,9 +8,12 @@
 #include "NMEA/Info.hpp"
 #include "Version.hpp"
 #include "system/Path.hpp"
+#include "io/FileReader.hxx"
 #include "util/SpanCast.hxx"
 
 #include <cassert>
+#include <span>
+#include <string>
 
 IGCWriter::IGCWriter(Path path)
   :file(path,
@@ -22,6 +25,86 @@ IGCWriter::IGCWriter(Path path)
   fix.Clear();
 
   grecord.Initialize();
+}
+
+IGCWriter::IGCWriter(Path path, Append)
+  :file(path, FileOutputStream::Mode::APPEND_EXISTING),
+   buffered(file)
+{
+  fix.Clear();
+
+  grecord.Initialize();
+  grecord.LoadFileToBuffer(path);
+}
+
+std::size_t
+IGCWriter::FindAppendPoint(std::string_view igc) noexcept
+{
+  if (!igc.starts_with('A'))
+    return 0;
+
+  /* an incomplete last line is dropped */
+  std::size_t end = igc.rfind('\n');
+  if (end == igc.npos)
+    return 0;
+  ++end;
+
+  /* then the G record (one or more lines) and empty lines at the
+     end, from the back */
+  while (end > 0) {
+    const std::size_t start = end >= 2
+      ? igc.rfind('\n', end - 2)
+      : igc.npos;
+    const std::size_t line_start = start == igc.npos ? 0 : start + 1;
+    std::string_view line = igc.substr(line_start, end - line_start);
+    while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
+      line.remove_suffix(1);
+
+    if (!line.empty() && line.front() != 'G')
+      break;
+
+    end = line_start;
+  }
+
+  return end;
+}
+
+bool
+IGCWriter::PrepareAppend(Path path)
+{
+  std::string igc;
+
+  {
+    FileReader reader{path};
+    const auto size = reader.GetSize();
+    /* a day of B records every second is far below this */
+    if (size > 64 * 1024 * 1024)
+      return false;
+
+    igc.resize(size);
+    std::size_t done = 0;
+    while (done < igc.size()) {
+      const std::size_t n =
+        reader.Read(std::as_writable_bytes(std::span{igc.data() + done,
+                                                     igc.size() - done}));
+      if (n == 0)
+        break;
+      done += n;
+    }
+    igc.resize(done);
+  }
+
+  const std::size_t keep = FindAppendPoint(igc);
+  if (keep == 0)
+    return false;
+
+  if (keep < igc.size()) {
+    FileOutputStream out{path};
+    out.Write(AsBytes(std::string_view{igc}.substr(0, keep)));
+    out.Commit();
+  }
+
+  return true;
 }
 
 void
@@ -161,6 +244,15 @@ IGCWriter::LogGPSSource(const BrokenTime &time, char device,
   sprintf(prefix, "LXCS%02u%02u%02uGPS:%c ", time.hour, time.minute,
           time.second, device);
   WriteLine(prefix, name);
+}
+
+void
+IGCWriter::LogResume(const BrokenTime &time)
+{
+  char buffer[64];
+  sprintf(buffer, "LXCS%02u%02u%02uRESUMED AFTER RESTART",
+          time.hour, time.minute, time.second);
+  WriteLine(buffer);
 }
 
 /**

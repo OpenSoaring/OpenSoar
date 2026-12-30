@@ -182,7 +182,8 @@ Diese Fassung der Liste gehört zu OpenSoar 7.47.27, das auf XCSoar
   nennt; ein wiederhergestellter Flug endet, sobald das Flugzeug
   sicher am Boden ist
 * ein nach einem Neustart fortgesetzter Flug behält seinen Start
-  (Flugzeit, Starthöhe)
+  (Flugzeit, Starthöhe), und der Logger setzt seine IGC-Datei mit
+  einem L-Record am Neustart fort, statt eine zweite Datei zu beginnen
 
 ## Vario-Seite
 

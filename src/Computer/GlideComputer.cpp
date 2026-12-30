@@ -326,6 +326,11 @@ GlideComputer::ApplyRestoredFlight() noexcept
                                    takeoff_time, flight.takeoff_location,
                                    flight.takeoff_altitude);
 
+  /* the takeoff event that follows starts the logger; it continues
+     the file of the flight instead of beginning a second one */
+  if (flight.igc_path != nullptr)
+    log_computer.SetResumePath(flight.igc_path);
+
   LogFormat("Session: flight resumed, takeoff %02u:%02u:%02u UTC",
             flight.takeoff_utc.hour, flight.takeoff_utc.minute,
             flight.takeoff_utc.second);
@@ -351,6 +356,10 @@ GlideComputer::OnTakeoff()
 inline void
 GlideComputer::OnLanding()
 {
+  /* a later takeoff is a new flight with a file of its own, also
+     when the logger was not running during the resumed flight */
+  log_computer.SetResumePath(nullptr);
+
   // JMWX  restore data calculated at finish so
   // user can review flight as at finish line
 

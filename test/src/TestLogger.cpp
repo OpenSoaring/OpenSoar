@@ -5,6 +5,9 @@
 #include "system/FileUtil.hpp"
 #include "NMEA/Info.hpp"
 #include "io/FileLineReader.hpp"
+#include "io/FileOutputStream.hxx"
+#include "util/SpanCast.hxx"
+#include "util/StringCompare.hxx"
 #include "TestUtil.hpp"
 #include "util/PrintException.hxx"
 
@@ -192,9 +195,122 @@ TestIGCFixApplyEllipsoid()
   ok1(fix.gps_ellipsoid_altitude == 0);
 }
 
+static void
+TestFindAppendPoint()
+{
+  using std::string_view;
+
+  ok1(IGCWriter::FindAppendPoint("") == 0);
+  ok1(IGCWriter::FindAppendPoint("B1122385103117N\n") == 0);
+  ok1(IGCWriter::FindAppendPoint("AXCSFOO") == 0);
+
+  const string_view complete = "AXCSFOO\nB11223851\n";
+  ok1(IGCWriter::FindAppendPoint(complete) == complete.size());
+
+  /* a power cut in the middle of a B record */
+  ok1(IGCWriter::FindAppendPoint("AXCSFOO\nB11223851\nB1122") ==
+      complete.size());
+
+  /* signed at a normal shutdown */
+  ok1(IGCWriter::FindAppendPoint("AXCSFOO\nB11223851\nGabc\nGdef\n") ==
+      complete.size());
+
+  /* cut while signing */
+  ok1(IGCWriter::FindAppendPoint("AXCSFOO\nB11223851\nGabc\nGd") ==
+      complete.size());
+
+  ok1(IGCWriter::FindAppendPoint("AXCSFOO\r\nB11223851\r\nGabc\r\n\r\n") ==
+      string_view{"AXCSFOO\r\nB11223851\r\n"}.size());
+
+  ok1(IGCWriter::FindAppendPoint("AXCSFOO\n\n") ==
+      string_view{"AXCSFOO\n"}.size());
+}
+
+static unsigned
+CountLines(Path path, const char *prefix) noexcept
+{
+  FileLineReaderA reader(path);
+  unsigned n = 0;
+  const char *line;
+  while ((line = reader.ReadLine()) != nullptr)
+    if (StringStartsWith(line, prefix))
+      ++n;
+  return n;
+}
+
+/**
+ * Continue the signed file of Run() after a restart that cut a B
+ * record in half: one file, one valid G record over all of it.
+ */
+static void
+TestResume(Path path)
+{
+  {
+    FileOutputStream file(path, FileOutputStream::Mode::APPEND_EXISTING);
+    file.Write(AsBytes(std::string_view{"B11231"}));
+    file.Commit();
+  }
+
+  const unsigned b_before = CountLines(path, "B") - 1;
+
+  ok1(IGCWriter::PrepareAppend(path));
+
+  {
+    IGCWriter writer(path, IGCWriter::Append{});
+
+    static NMEAInfo i;
+    i.clock = i.time = TimeStamp{std::chrono::seconds{1}};
+    i.time_available.Update(i.clock);
+    i.date_time_utc = BrokenDateTime(2010, 9, 4, 11, 25, 0);
+    i.location = GeoPoint(Angle::Degrees(7.7061111111111114),
+                          Angle::Degrees(51.051944444444445));
+    i.location_available.Update(i.clock);
+    i.gps_altitude = 1487;
+    i.gps_altitude_available.Update(i.clock);
+
+    writer.LogResume(i.date_time_utc);
+    writer.LogPoint(i);
+    writer.Flush();
+    writer.Sign();
+    writer.Flush();
+  }
+
+  ok1(CountLines(path, "LXCS112500RESUMED AFTER RESTART") == 1);
+  ok1(CountLines(path, "B") == b_before + 1);
+  ok1(CountLines(path, "G") == GRecord::DIGEST_LENGTH / 16);
+
+  /* the G record stands at the end only */
+  {
+    FileLineReaderA reader(path);
+    bool in_g = false, g_inside = false;
+    const char *line;
+    while ((line = reader.ReadLine()) != nullptr) {
+      if (*line == 'G')
+        in_g = true;
+      else if (in_g)
+        g_inside = true;
+    }
+    ok1(!g_inside);
+  }
+
+  GRecord grecord;
+  grecord.Initialize();
+  grecord.VerifyGRecordInFile(path);
+
+  /* something that is not an IGC file is left alone */
+  const Path other("output/test/not-igc.txt");
+  {
+    FileOutputStream file(other);
+    file.Write(AsBytes(std::string_view{"hello\nworld"}));
+    file.Commit();
+  }
+  ok1(!IGCWriter::PrepareAppend(other));
+  ok1(CountLines(other, "world") == 1);
+}
+
 int main()
 try {
-  plan_tests(53 + 2 + 4 + 7);
+  plan_tests(53 + 2 + 4 + 7 + 9 + 7);
 
   const Path path("output/test/test.igc");
   File::Delete(path);
@@ -208,6 +324,9 @@ try {
   GRecord grecord;
   grecord.Initialize();
   grecord.VerifyGRecordInFile(path);
+
+  TestFindAppendPoint();
+  TestResume(path);
 
   return exit_status();
 } catch (...) {

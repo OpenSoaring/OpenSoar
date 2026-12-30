@@ -170,7 +170,8 @@ on XCSoar 7.47.
   takeoff and the restore question names it; a restored flight ends
   once the aircraft is known to be on the ground
 * a flight continued after a restart keeps its takeoff (flight time,
-  takeoff altitude)
+  takeoff altitude), and the logger continues its IGC file with an L
+  record at the restart instead of beginning a second file
 
 ## Vario display page
 
