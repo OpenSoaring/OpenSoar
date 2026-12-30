@@ -169,6 +169,8 @@ on XCSoar 7.47.
   with pilot and aircraft, so that a restart in the air keeps the real
   takeoff and the restore question names it; a restored flight ends
   once the aircraft is known to be on the ground
+* a flight continued after a restart keeps its takeoff (flight time,
+  takeoff altitude)
 
 ## Vario display page
 

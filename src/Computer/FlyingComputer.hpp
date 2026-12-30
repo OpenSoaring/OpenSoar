@@ -109,6 +109,20 @@ public:
                FlyingState &flying);
 
   /**
+   * Continue a flight that a restart of the program interrupted.  The
+   * aircraft has been flying since @p takeoff_time, which lies before
+   * the first fix this computer has seen.  Without this, the first
+   * seconds of movement after the restart would count as the
+   * takeoff, with the altitude of the restart as takeoff altitude.
+   *
+   * @param now the time of the current fix
+   * @param takeoff_time the takeoff, not later than @p now
+   */
+  void RestoreTakeoff(FlyingState &state, TimeStamp now,
+                      TimeStamp takeoff_time, const GeoPoint &location,
+                      double altitude) noexcept;
+
+  /**
    * Finish the landing detection.  If landing has not been detected,
    * but the aircraft has not been moving, this force-detects the
    * landing now.  Call at the end of a replay.

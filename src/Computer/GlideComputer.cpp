@@ -7,6 +7,7 @@
 #include "NMEA/Derived.hpp"
 #include "GlideComputerInterface.hpp"
 #include "Engine/Waypoint/Waypoints.hpp"
+#include "LogFile.hpp"
 
 using namespace std::chrono;
 
@@ -102,6 +103,9 @@ GlideComputer::ProcessGPS(bool force)
 
   if (!last_finished && calculated.ordered_task_stats.task_finished)
     OnFinishTask();
+
+  if (restored_flight)
+    ApplyRestoredFlight();
 
   // Check if everything is okay with the gps time and process it
   air_data_computer.FlightTimes(Basic(), SetCalculated(),
@@ -274,6 +278,57 @@ GlideComputer::CalculateTeammateBearingRange()
     teamcode_info.teammate_available = false;
     teamcode_info.flarm_teammate_code.Clear();
   }
+}
+
+/**
+ * A takeoff longer ago than this is not the takeoff of the flight
+ * that goes on now; the session file is left over from another day.
+ */
+static constexpr std::chrono::hours MAX_RESTORED_FLIGHT{24};
+
+void
+GlideComputer::ApplyRestoredFlight() noexcept
+{
+  const MoreData &basic = Basic();
+
+  if (basic.gps.replay) {
+    /* a replay is a flight of its own */
+    restored_flight.reset();
+    return;
+  }
+
+  if (!basic.time_available || !basic.date_time_utc.IsPlausible())
+    /* wait for date and time */
+    return;
+
+  const RestoredFlight flight = std::move(*restored_flight);
+  restored_flight.reset();
+
+  const auto since = basic.date_time_utc.ToTimePoint() -
+    flight.takeoff_utc.ToTimePoint();
+  const FloatDuration since_takeoff =
+    std::chrono::duration_cast<FloatDuration>(since);
+  const TimeStamp takeoff_time = basic.time - since_takeoff;
+
+  if (since_takeoff.count() < 0 || since > MAX_RESTORED_FLIGHT ||
+      /* the flying computer counts in the seconds of the UTC day;
+         a takeoff on the day before cannot be expressed */
+      !takeoff_time.IsDefined()) {
+    LogFormat("Session: takeoff %04u-%02u-%02u %02u:%02u:%02u UTC "
+              "not restored, it does not fit the time of the fix",
+              flight.takeoff_utc.year, flight.takeoff_utc.month,
+              flight.takeoff_utc.day, flight.takeoff_utc.hour,
+              flight.takeoff_utc.minute, flight.takeoff_utc.second);
+    return;
+  }
+
+  air_data_computer.RestoreTakeoff(basic.time, SetCalculated(),
+                                   takeoff_time, flight.takeoff_location,
+                                   flight.takeoff_altitude);
+
+  LogFormat("Session: flight resumed, takeoff %02u:%02u:%02u UTC",
+            flight.takeoff_utc.hour, flight.takeoff_utc.minute,
+            flight.takeoff_utc.second);
 }
 
 inline void

@@ -124,7 +124,11 @@ part of 7.47.27 as well, and everything listed for 7.46.26 and
 * flight: the session file is stored as grouped JSON and records the
   takeoff with pilot and aircraft, so that a restart in the air keeps
   the real takeoff and the restore question names it; a restored flight
-  ends once the aircraft is known to be on the ground
+  ends once the aircraft is known to be on the ground.  A flight that is
+  continued after a restart keeps its takeoff, so that flight time and
+  takeoff altitude no longer start at the moment of the restart; trace,
+  barogram, contest and task progress of the time
+  before the restart are not restored yet
 * horizon: the tapes show the heading and the indicated airspeed, as
   on an attitude indicator, with N, E, S and W on the heading tape; a
   gear button on the horizon chooses what the tapes show.  The heading

@@ -418,8 +418,10 @@ ConfirmSessionRestore() noexcept
     details.Format("%02u:%02u", local.hour, local.minute);
     if (!state.aircraft_registration.empty())
       details.AppendFormat(", %s", state.aircraft_registration.c_str());
+    /* with a recorded takeoff, the flight itself goes on, not only
+       its settings */
     text.Format(_("Unfinished flight detected (takeoff %s). "
-                  "Restore flight settings?"),
+                  "Continue this flight?"),
                 details.c_str());
   } else
     text = _("Unfinished flight detected. Restore flight settings?");
@@ -465,6 +467,29 @@ RestoreSessionComputer(GlidePolar &gp) noexcept
   if (state.have_atc_declination)
     settings.poi.magnetic_declination =
       Angle::Degrees(state.atc_declination_deg);
+}
+
+/**
+ * Continue the interrupted flight with its takeoff.  Without this,
+ * the flight would start anew at the moment of the restart.
+ */
+static void
+RestoreSessionFlight() noexcept
+{
+  const SessionState &state = Session::State();
+  if (!state.flying || !state.have_takeoff || is_simulator())
+    return;
+
+  RestoredFlight flight;
+  flight.takeoff_utc = state.takeoff_utc;
+  flight.takeoff_location = state.takeoff_location;
+  /* without a recorded altitude, the release is looked for at any
+     height, as it would be without the restore */
+  flight.takeoff_altitude = state.have_takeoff_altitude
+    ? state.takeoff_altitude
+    : 0;
+
+  backend_components->glide_computer->RestoreFlight(std::move(flight));
 }
 
 static void
@@ -884,6 +909,7 @@ Startup(UI::Display &display)
                            CommonInterface::SetComputerSettings(), gp);
   ConfirmSessionRestore();
   RestoreSessionComputer(gp);
+  RestoreSessionFlight();
   if (!plane_polar_valid)
     /* a status message would be gone before the map is up; asked
        after the session question, which has a timeout */
