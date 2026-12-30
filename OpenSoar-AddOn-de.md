@@ -181,6 +181,8 @@ Diese Fassung der Liste gehört zu OpenSoar 7.47.27, das auf XCSoar
   Luft den echten Start behält und die Wiederherstellungsfrage ihn
   nennt; ein wiederhergestellter Flug endet, sobald das Flugzeug
   sicher am Boden ist
+* ein nach einem Neustart fortgesetzter Flug behält seinen Start
+  (Flugzeit, Starthöhe)
 
 ## Vario-Seite
 

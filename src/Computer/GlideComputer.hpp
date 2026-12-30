@@ -16,6 +16,9 @@
 #include "Engine/Contest/Solvers/Retrospective.hpp"
 #include "ConditionMonitor/ConditionMonitors.hpp"
 #include "ConditionMonitor/MoreConditionMonitors.hpp"
+#include "time/BrokenDateTime.hpp"
+
+#include <optional>
 
 class Waypoints;
 class ProtectedTaskManager;
@@ -25,6 +28,16 @@ class RasterTerrain;
 // TODO: replace copy constructors so copies of these structures
 // do not replicate the large items or items that should be singletons
 // OR: just make them static?
+
+/**
+ * A flight that a restart of the program interrupted, as the session
+ * file recorded it.
+ */
+struct RestoredFlight {
+  BrokenDateTime takeoff_utc;
+  GeoPoint takeoff_location;
+  double takeoff_altitude;
+};
 
 class GlideComputer : public GlideComputerBlackboard
 {
@@ -54,6 +67,12 @@ class GlideComputer : public GlideComputerBlackboard
    */
   DeltaTime trace_history_time;
 
+  /**
+   * A flight to continue, see RestoreFlight().  It waits here for the
+   * first fix with date and time.
+   */
+  std::optional<RestoredFlight> restored_flight;
+
 public:
   GlideComputer(const ComputerSettings &_settings,
                 const Waypoints &_way_points,
@@ -72,6 +91,17 @@ public:
    * @param full Reset all data?
    */
   void ResetFlight(const bool full=true);
+
+  /**
+   * Continue @p flight, which a restart of the program interrupted:
+   * its takeoff becomes the takeoff of the flying computer.  Takes
+   * effect with the first fix
+   * that has date and time, because the flying computer counts in
+   * the time of the fixes.  Call before the calculation thread runs.
+   */
+  void RestoreFlight(RestoredFlight &&flight) noexcept {
+    restored_flight = std::move(flight);
+  }
 
   /**
    * Initializes the GlideComputer
@@ -156,6 +186,7 @@ public:
   }
 
 protected:
+  void ApplyRestoredFlight() noexcept;
   void OnTakeoff();
   void OnLanding();
 

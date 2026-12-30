@@ -254,6 +254,16 @@ GlideComputerAirData::TerrainHeight(const MoreData &basic,
 }
 
 void
+GlideComputerAirData::RestoreTakeoff(TimeStamp now, DerivedInfo &calculated,
+                                     TimeStamp takeoff_time,
+                                     const GeoPoint &location,
+                                     double altitude) noexcept
+{
+  flying_computer.RestoreTakeoff(calculated.flight, now, takeoff_time,
+                                 location, altitude);
+}
+
+void
 GlideComputerAirData::FlightTimes(const NMEAInfo &basic,
                                   DerivedInfo &calculated,
                                   const ComputerSettings &settings)

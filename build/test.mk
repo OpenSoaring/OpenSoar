@@ -97,7 +97,7 @@ TEST_NAMES = \
 	TestPCMetGeoreference \
 	TestOperaRadar \
 	TestEumetview \
-	TestLogger TestLogbook TestLogbookBuilder TestGPSDeviceName TestDeviceConfig TestGLoadSample TestBlackboard TestGRecord TestVolksloggerGRecord TestClimbAvCalc TestCirclingWind \
+	TestLogger TestFlyingComputer TestLogbook TestLogbookBuilder TestGPSDeviceName TestDeviceConfig TestGLoadSample TestBlackboard TestGRecord TestVolksloggerGRecord TestClimbAvCalc TestCirclingWind \
 	TestFilteredVarioComputer \
 	TestBasicComputer \
 	TestVarioSynthesiser TestAudioVario \
@@ -1562,6 +1562,15 @@ TEST_LOGGER_SOURCES = \
 	$(TEST_SRC_DIR)/TestLogger.cpp
 TEST_LOGGER_DEPENDS = IO OS GEO MATH UTIL UNITS
 $(eval $(call link-program,TestLogger,TEST_LOGGER))
+
+TEST_FLYING_COMPUTER_SOURCES = \
+	$(SRC)/Computer/FlyingComputer.cpp \
+	$(SRC)/NMEA/FlyingState.cpp \
+	$(SRC)/Engine/Navigation/Aircraft.cpp \
+	$(TEST_SRC_DIR)/tap.c \
+	$(TEST_SRC_DIR)/TestFlyingComputer.cpp
+TEST_FLYING_COMPUTER_DEPENDS = LIBNMEA GEO MATH UTIL TIME
+$(eval $(call link-program,TestFlyingComputer,TEST_FLYING_COMPUTER))
 
 TEST_GPS_DEVICE_NAME_SOURCES = \
 	$(SRC)/Atmosphere/AirDensity.cpp \

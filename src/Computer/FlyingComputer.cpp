@@ -6,6 +6,8 @@
 #include "NMEA/Derived.hpp"
 #include "Engine/Navigation/Aircraft.hpp"
 
+#include <cassert>
+
 void
 FlyingComputer::Reset()
 {
@@ -341,6 +343,48 @@ FlyingComputer::Compute(double takeoff_speed,
     Moving(flying, state.time, dt, state.location, state.altitude);
   else
     Stationary(flying, state.time, dt, state.location);
+}
+
+void
+FlyingComputer::RestoreTakeoff(FlyingState &state, TimeStamp now,
+                               TimeStamp takeoff_time,
+                               const GeoPoint &location,
+                               double altitude) noexcept
+{
+  assert(now.IsDefined());
+  assert(takeoff_time.IsDefined());
+  assert(takeoff_time <= now);
+
+  /* moving since the takeoff, with a full moving clock as after any
+     takeoff that this computer has seen: a landing is detected only
+     after the aircraft has rested long enough, as usual */
+  moving_clock.Clear();
+  moving_clock.Add(std::chrono::seconds{30});
+  moving_since = takeoff_time;
+  moving_at = location;
+  moving_altitude = altitude;
+
+  stationary_clock.Clear();
+  stationary_since = TimeStamp::Undefined();
+  sinking_since = TimeStamp::Undefined();
+
+  state.flying = true;
+  state.on_ground = false;
+  state.takeoff_time = takeoff_time;
+  state.takeoff_location = location;
+  state.takeoff_altitude = altitude;
+  state.flight_time = now - takeoff_time;
+
+  /* what happened between the takeoff and the restart is not known;
+     the release is detected again from the flight after the restart */
+  state.release_time = TimeStamp::Undefined();
+  state.release_location.SetInvalid();
+  state.power_on_time = TimeStamp::Undefined();
+  state.power_off_time = TimeStamp::Undefined();
+  state.landing_time = TimeStamp::Undefined();
+  state.landing_location.SetInvalid();
+  state.far_location.SetInvalid();
+  state.far_distance = -1;
 }
 
 void

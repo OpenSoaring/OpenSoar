@@ -63,6 +63,13 @@ public:
 
   void ResetFlight(DerivedInfo &calculated, const bool full=true);
 
+  /**
+   * See FlyingComputer::RestoreTakeoff().
+   */
+  void RestoreTakeoff(TimeStamp now, DerivedInfo &calculated,
+                      TimeStamp takeoff_time, const GeoPoint &location,
+                      double altitude) noexcept;
+
   void ResetStats() {
     circling_computer.ResetStats();
   }
